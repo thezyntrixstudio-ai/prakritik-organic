@@ -1,0 +1,3345 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>প্রাকৃতিক — Prakritik Organic | খাঁটি মধু · 3D Honey Showcase</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23123424'/%3E%3Cg transform='translate(32 32)' fill='%23e6c65a'%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(0)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(45)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(90)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(135)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(180)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(225)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(270)'/%3E%3Cellipse rx='4.2' ry='11' cy='-13' transform='rotate(315)'/%3E%3Ccircle r='6.5' fill='%23123424'/%3E%3Ccircle r='3.6' fill='%23e6c65a'/%3E%3C/g%3E%3C/svg%3E" />
+<meta name="description" content="Prakritik Organic (প্রাকৃতিক) — খাঁটি খাবার, সুস্থ জীবন। Explore five pure Bangladeshi raw honeys in interactive 3D." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500;1,600&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #fbf7ee;
+    color: #1e2c23;
+    overflow-x: clip;
+    font-family: 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --po-cream: #fbf7ee;
+    --po-cream-2: #f4edda;
+    --po-forest: #123424;
+    --po-forest-2: #1d5333;
+    --po-forest-3: #2a6b45;
+    --po-forest-deep: #0b2317;
+    --po-gold: #c9a227;
+    --po-gold-light: #e6c65a;
+    --po-gold-soft: rgba(201, 162, 39, 0.14);
+    --po-brown: #7b4b2a;
+    --po-brown-light: #a06b42;
+    --po-ink: #1e2c23;
+    --po-ink-soft: #4a5b4f;
+    --po-muted: #7b887e;
+    --po-line: rgba(18, 52, 36, 0.12);
+    --po-line-strong: rgba(18, 52, 36, 0.22);
+
+    /* Dynamic Hero Tokens */
+    --accent: #123424;
+    --nav: #1e2c23;
+    --nav-bg: rgba(255, 255, 255, 0.62);
+    --nav-border: rgba(18, 52, 36, 0.10);
+    --pill-bg: #1d5333;
+    --pill-fg: #ffffff;
+    --logo-text: #123424;
+    --logo-tag: #c9a227;
+    --tone-t: color 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  #stage-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 0;
+    touch-action: pan-y;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  #stage-canvas:active { cursor: grabbing; }
+  html.is-3d #stage-canvas { opacity: 1; }
+  html.no-3d #stage-canvas { display: none; }
+
+  .poster-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: #fbf7ee;
+    background-image: url('assets/poster-desktop.webp');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+  @media (max-width: 819px), (max-aspect-ratio: 9/10) {
+    .poster-layer { background-image: url('assets/poster-mobile.webp'); }
+  }
+  html.is-3d .poster-layer { opacity: 0; }
+
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #fbf7ee;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .veil.is-gone { opacity: 0; }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .sec {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .el {
+    position: absolute;
+    margin: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .serif-head {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  /* Exact Prakritik Organic Header Logo */
+  .brand-logo {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: left;
+  }
+  .brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    transform: rotate(-6deg);
+    background: linear-gradient(145deg, #1d5333, #123424);
+    box-shadow: 0 8px 18px rgba(18, 52, 36, 0.24), inset 0 1px 0 rgba(230, 198, 90, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(230, 198, 90, 0.28);
+  }
+  .brand-mark svg { width: 24px; height: 24px; display: block; }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+  .brand-text strong {
+    font-family: 'Tiro Bangla', Georgia, serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--logo-text);
+    transition: var(--tone-t);
+    letter-spacing: 0;
+  }
+  .brand-text small {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--logo-tag);
+    transition: var(--tone-t);
+    margin-top: 1px;
+  }
+
+  /* Glass pill navigation bar matching live site's .navbar-glass */
+  .nav-glass {
+    pointer-events: auto;
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px) saturate(165%);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    border: 1px solid var(--nav-border);
+    box-shadow: 0 8px 24px rgba(11, 35, 23, 0.08);
+    transition: var(--tone-t);
+  }
+  .nav-link {
+    pointer-events: auto;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--nav);
+    padding: 8px 15px;
+    border-radius: 999px;
+    transition: var(--tone-t), transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    background: rgba(201, 162, 39, 0.16);
+  }
+
+  /* Buttons */
+  button.ui-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--tone-t), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  }
+  button.ui-btn:focus-visible, .word-hit:focus-visible, .swatch-btn:focus-visible, .sec2-chip:focus-visible {
+    outline: 2px solid #c9a227;
+    outline-offset: 3px;
+  }
+
+  .pill {
+    border-radius: 999px;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    box-shadow: 0 10px 26px rgba(11, 35, 23, 0.22);
+    white-space: nowrap;
+  }
+  .pill:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11, 35, 23, 0.28); }
+  .pill:active { transform: translateY(0) scale(0.985); }
+
+  .pill-gold {
+    border-radius: 999px;
+    background: linear-gradient(125deg, #e6c65a, #c9a227);
+    color: #0b2317;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+    white-space: nowrap;
+  }
+  .pill-gold:hover { transform: translateY(-2px); }
+
+  .pill-cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #c9a227;
+    color: #0b2317;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .word-hit {
+    pointer-events: auto;
+    position: absolute;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    border-radius: 18px;
+  }
+
+  /* Hero 5-Variety Glass Switcher */
+  .switcher-bar {
+    pointer-events: auto;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(18, 52, 36, 0.14);
+    box-shadow: 0 10px 28px rgba(11, 35, 23, 0.12);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+  .switcher-bar.on-dark {
+    background: rgba(11, 35, 23, 0.64);
+    border-color: rgba(230, 198, 90, 0.28);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  }
+  .swatch-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    min-height: 36px;
+    border-radius: 999px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #1e2c23;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.18s ease;
+  }
+  .switcher-bar.on-dark .swatch-btn { color: rgba(251, 247, 238, 0.88); }
+  .swatch-btn:hover { transform: translateY(-1px); }
+  .swatch-btn[aria-pressed="true"] {
+    background: #123424;
+    color: #e6c65a;
+  }
+  .switcher-bar.on-dark .swatch-btn[aria-pressed="true"] {
+    background: #e6c65a;
+    color: #0b2317;
+  }
+  .swatch-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 0 0 1px rgba(0,0,0,0.22);
+  }
+
+  /* Section 2 mid-page variety chips */
+  .sec2-switcher {
+    pointer-events: auto;
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sec2-chip {
+    pointer-events: auto;
+    appearance: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    min-height: 36px;
+    border-radius: 999px;
+    background: rgba(251, 247, 238, 0.08);
+    border: 1px solid rgba(230, 198, 90, 0.30);
+    color: #fbf7ee;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  }
+  .sec2-chip:hover { border-color: #e6c65a; transform: translateY(-1px); }
+  .sec2-chip[aria-pressed="true"] {
+    background: #e6c65a;
+    border-color: #e6c65a;
+    color: #0b2317;
+  }
+
+  .front-gold {
+    color: #e6c65a;
+    text-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .serif-outline {
+    color: transparent;
+    -webkit-text-stroke: var(--outline-lw, 1.6px) rgba(251, 247, 238, 0.94);
+    paint-order: stroke fill;
+    text-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .drag-hint {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--nav);
+    opacity: 0.72;
+    pointer-events: none;
+    transition: color 0.35s ease;
+    white-space: nowrap;
+  }
+
+  .shape-tag {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(201, 162, 39, 0.14);
+    border: 1px solid rgba(201, 162, 39, 0.38);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    transition: var(--tone-t);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Crisp native HTML copy & badge layers (subpixel-sharp!) */
+  .dom-copy-block {
+    position: absolute;
+    pointer-events: none;
+    margin: 0;
+  }
+  .hero-meta-eyebrow {
+    margin: 0 0 6px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted-hero, #7b887e);
+    transition: var(--tone-t);
+  }
+  .hero-bn-title {
+    margin: 0 0 4px;
+    font-family: 'Tiro Bangla', Georgia, serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--accent);
+    transition: var(--tone-t);
+    display: none;
+  }
+  .hero-copy-bn {
+    margin: 0 0 3px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--copy-hero, #1e2c23);
+    transition: var(--tone-t);
+  }
+  .hero-copy-en {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--muted-hero, #7b887e);
+    transition: var(--tone-t);
+  }
+  .foil-badge {
+    position: absolute;
+    pointer-events: none;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 12px 28px rgba(11, 35, 23, 0.22), inset 0 0 0 4px rgba(255, 255, 255, 0.14);
+    transition: var(--tone-t);
+  }
+  .foil-badge strong {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .foil-badge small {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    line-height: 1;
+    margin-top: 3px;
+  }
+  .sec-copy-bn {
+    margin: 0 0 4px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: #f4edda;
+    line-height: 1.42;
+  }
+  .sec-copy-en {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 16px;
+    color: rgba(230, 198, 90, 0.88);
+  }
+  .sec3-grid {
+    position: absolute;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    pointer-events: none;
+  }
+  .sec3-col {
+    border-left: 1px solid rgba(230, 198, 90, 0.32);
+    padding-left: 20px;
+  }
+  .sec3-col:first-child { border-left: 0; padding-left: 0; }
+  .sec3-col h3 {
+    margin: 0 0 4px;
+    font-family: 'Tiro Bangla', Georgia, serif;
+    font-weight: 400;
+    font-size: 18px;
+    color: #e6c65a;
+  }
+  .sec3-col p {
+    margin: 0;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: rgba(251, 247, 238, 0.86);
+  }
+
+  /* Clean live 360° turntable angle indicator pill */
+  .tour-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 58px;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(11, 35, 23, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(230, 198, 90, 0.32);
+    color: #fbf7ee;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .tour-pill.visible { opacity: 1; }
+  .tour-pill strong {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    color: #e6c65a;
+    min-width: 38px;
+    text-align: right;
+  }
+  .tour-pill-sep {
+    width: 1px;
+    height: 12px;
+    background: rgba(230, 198, 90, 0.35);
+  }
+  @media (max-width: 819px) {
+    .tour-pill { bottom: 52px; font-size: 10.5px; padding: 5px 12px; }
+  }
+  .scroll-cue {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .scroll-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(201, 162, 39, 0.42);
+    border: 0;
+    padding: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: height 0.3s ease, background-color 0.3s ease;
+  }
+  .scroll-dot.active { height: 24px; background: #c9a227; }
+  @media (max-width: 819px) { .scroll-cue { right: 8px; gap: 8px; } }
+
+  .sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Footer line in section 3 */
+  .mini-footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11.5px;
+    color: rgba(251, 247, 238, 0.72);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: auto;
+  }
+  .mini-footer a {
+    color: #e6c65a;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .mini-footer a:hover { text-decoration: underline; }
+
+  /* Floating WhatsApp button matching live site */
+  .wa-float {
+    position: fixed;
+    right: 18px;
+    bottom: 14px;
+    z-index: 35;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #25d366;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 26px rgba(11, 35, 23, 0.34);
+    text-decoration: none;
+    transition: transform 0.22s ease;
+  }
+  .wa-float:hover { transform: scale(1.08); }
+  @media (max-width: 819px) { .wa-float { display: none; } }
+
+  /* No-WebGL fallback */
+  .no-3d-copy { display: none; }
+  html.no-3d .sec { display: none; }
+  html.no-3d .no-3d-copy {
+    display: block;
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 48px 24px 72px;
+    color: #1e2c23;
+    pointer-events: auto;
+  }
+  html.no-3d .no-3d-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+  }
+  html.no-3d .no-3d-card {
+    background: #ffffff;
+    border: 1px solid rgba(18, 52, 36, 0.14);
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  /* Slide-over Cart / Order Drawer */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(11, 35, 23, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(470px, 100vw);
+    z-index: 61;
+    background: #fbf7ee;
+    color: #1e2c23;
+    border-left: 1px solid rgba(18, 52, 36, 0.14);
+    box-shadow: none;
+    visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s;
+    pointer-events: auto;
+  }
+  .drawer.open {
+    transform: translateX(0);
+    visibility: visible;
+    box-shadow: -20px 0 60px rgba(11, 35, 23, 0.28);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    background: linear-gradient(160deg, #0b2317, #123424 70%, #1d5333);
+    color: #fbf7ee;
+  }
+  .drawer-head h2 {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #e6c65a;
+  }
+  .drawer-head p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: rgba(251, 247, 238, 0.78);
+  }
+  .drawer-close {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: transparent;
+    color: #fbf7ee;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .drawer-close:hover { background: rgba(230, 198, 90, 0.18); border-color: #e6c65a; }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .jar-item {
+    border-radius: 16px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid rgba(18, 52, 36, 0.11);
+    box-shadow: 0 4px 14px rgba(18, 52, 36, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .jar-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .jar-title-wrap { display: flex; align-items: flex-start; gap: 10px; }
+  .jar-swatch {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    margin-top: 3px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.5), 0 0 0 2px #f4edda;
+  }
+  .jar-title {
+    margin: 0;
+    font-family: 'Tiro Bangla', Georgia, serif;
+    font-size: 17.5px;
+    font-weight: 400;
+    color: #123424;
+    line-height: 1.25;
+  }
+  .jar-sub {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: #7b887e;
+  }
+  .jar-price-box { text-align: right; white-space: nowrap; }
+  .jar-price {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+    color: #123424;
+  }
+  .jar-old {
+    display: block;
+    font-size: 11.5px;
+    color: #7b887e;
+    text-decoration: line-through;
+  }
+  .jar-disc {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: linear-gradient(120deg, #e0643f, #b23a2b);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .jar-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .size-group { display: flex; gap: 5px; }
+  .size-btn {
+    padding: 5px 10px;
+    min-height: 30px;
+    border-radius: 999px;
+    border: 1px solid rgba(18, 52, 36, 0.22);
+    background: transparent;
+    color: #1e2c23;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .size-btn.active {
+    background: #1d5333;
+    border-color: #1d5333;
+    color: #ffffff;
+  }
+  .preview-3d-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #7b4b2a;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .qty-wrap { display: inline-flex; align-items: center; gap: 7px; }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(18, 52, 36, 0.24);
+    background: #fbf7ee;
+    color: #123424;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty-btn:hover { background: #123424; color: #e6c65a; }
+  .qty-num { min-width: 18px; text-align: center; font-weight: 800; font-size: 14px; color: #123424; }
+
+  .drawer-foot {
+    padding: 16px 24px 22px;
+    background: #f4edda;
+    border-top: 1px solid rgba(18, 52, 36, 0.14);
+  }
+  .drawer-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #4a5b4f;
+  }
+  .drawer-summary strong {
+    font-size: 22px;
+    font-weight: 800;
+    color: #123424;
+  }
+  .drawer-wa-btn {
+    width: 100%;
+    height: 46px;
+    border-radius: 999px;
+    background: #1d5333;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .drawer-wa-btn:hover { background: #123424; transform: translateY(-1px); }
+  .drawer-note {
+    margin: 9px 0 0;
+    font-size: 11px;
+    color: #4a5b4f;
+    text-align: center;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="poster-layer" id="poster-layer" aria-hidden="true"></div>
+<canvas id="stage-canvas" role="img" aria-label="Interactive 3D honey bottles for Prakritik Organic that change shape per variety and refract the page behind them"></canvas>
+
+<div class="tour-pill" id="tour-pill" aria-hidden="true">
+  <strong id="tour-deg">000°</strong>
+  <span class="tour-pill-sep"></span>
+  <span id="tour-label">Front Label</span>
+</div>
+
+<div class="scroll-cue" aria-label="Page sections">
+  <button class="scroll-dot active" data-goto="0" aria-label="Go to hero section"></button>
+  <button class="scroll-dot" data-goto="1" aria-label="Go to purity section"></button>
+  <button class="scroll-dot" data-goto="2" aria-label="Go to five honeys section"></button>
+  <button class="scroll-dot" data-goto="3" aria-label="Go to quality and order section"></button>
+</div>
+
+<a class="wa-float" href="https://wa.me/8801832826485" target="_blank" rel="noopener" aria-label="Order via WhatsApp">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.95-.31-1.63-.6-2.86-1.23-4.73-4.12-4.87-4.31-.14-.19-1.16-1.55-1.16-2.95s.73-2.09.99-2.38c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.66.78 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37Z"/></svg>
+</a>
+
+<main class="page" id="page">
+  <!-- Section 0: Hero -->
+  <section class="sec" data-sec="0" id="hero">
+    <h1 class="sr-only" id="sr-hero-word">প্রাকৃতিক (Prakritik Organic) — সোনালী খাঁটি মধু</h1>
+    <p class="sr-only" id="sr-hero-copy">শতভাগ খাঁটি মধু, কোনো চিনি বা প্রিজারভেটিভ নেই।</p>
+
+    <button class="brand-logo el" id="logo-btn" data-goto="0" aria-label="PrakritikOrganic Home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="#e6c65a" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(32 32)">
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(0)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(36)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(72)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(108)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(144)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(180)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(216)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(252)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(288)"/>
+            <ellipse rx="4.2" ry="12" cy="-14" transform="rotate(324)"/>
+            <circle r="7.5" fill="#123424"/>
+            <circle r="4.2" fill="#e6c65a"/>
+          </g>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>প্রাকৃতিক</strong>
+        <small>খাঁটি খাবার, সুস্থ জীবন</small>
+      </span>
+    </button>
+
+    <nav class="nav-glass el" id="nav-bar" aria-label="Primary navigation">
+      <button class="nav-link" data-goto="1">খাঁটি প্রক্রিয়া</button>
+      <button class="nav-link" data-goto="2">মধুর সংগ্রহ</button>
+      <button class="nav-link" data-goto="3">কেন আমরা</button>
+      <button class="nav-link" data-open-bag="1">অর্ডার</button>
+    </nav>
+
+    <button class="ui-btn pill el" id="cart-pill" data-open-bag="1">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>কার্ট</span>
+      <span class="pill-cart-badge" id="cart-count-label">0</span>
+    </button>
+
+    <span class="shape-tag el" id="shape-tag" aria-hidden="true">Classic Twist Jar</span>
+
+    <div class="foil-badge el" id="hero-badge" aria-hidden="true">
+      <strong id="hero-badge-val">-14%</strong>
+      <small>ছাড়</small>
+    </div>
+
+    <div class="dom-copy-block el" id="hero-copy-block">
+      <p class="hero-meta-eyebrow" id="hero-meta-eyebrow">01 / 05 · সোনালী খাঁটি মধু · ৳590 (৫০০ গ্রাম)</p>
+      <p class="hero-bn-title" id="hero-bn-title">সোনালী খাঁটি মধু</p>
+      <p class="hero-copy-bn" id="hero-copy-bn">শতভাগ খাঁটি মধু, কোনো চিনি বা প্রিজারভেটিভ নেই।</p>
+      <p class="hero-copy-en" id="hero-copy-en">Golden Pure Honey in reusable glass.</p>
+    </div>
+
+    <button class="word-hit" id="word-hit" aria-label="পরবর্তী মধু দেখুন (Click to switch honey and 3D bottle)"></button>
+
+    <div class="switcher-bar el" id="hero-switcher" role="group" aria-label="মধু নির্বাচন করুন"></div>
+
+    <span class="drag-hint el" id="drag-hint" aria-hidden="true">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/></svg>
+      ক্লিক করুন বা বোতল ঘোরান
+    </span>
+
+    <button class="ui-btn pill el" id="hero-order-pill" data-add-current="1">কার্টে যোগ করুন</button>
+  </section>
+
+  <!-- Section 1: Purity -->
+  <section class="sec" data-sec="1" id="purity">
+    <h2 class="sr-only">১০০% খাঁটি। চিনিমুক্ত। প্রাকৃতিক।</h2>
+    <div class="serif-head serif-outline el" id="s1-outline-1" aria-hidden="true">100%</div>
+    <div class="serif-head serif-outline el" id="s1-outline-2" aria-hidden="true">KHANTI</div>
+    <div class="serif-head serif-outline el" id="s1-outline-3" aria-hidden="true">MADHU.</div>
+    <div class="serif-head front-gold el" id="s1-solid-1" aria-hidden="true">PURE</div>
+    <div class="serif-head front-gold el" id="s1-solid-2" aria-hidden="true">RAW.</div>
+    <div class="dom-copy-block el" id="s1-copy-block">
+      <p class="sec-copy-bn">কোনো চিনি বা প্রিজারভেটিভ নেই — সরাসরি মৌচাক থেকে সংগৃহীত।</p>
+      <p class="sec-copy-en">Cold-strained and sealed pure at hive temperature.</p>
+    </div>
+    <button class="ui-btn pill-gold el" id="s1-cta" data-goto="2">৫টি মধু দেখুন</button>
+  </section>
+
+  <!-- Section 2: 5 Honeys & Distinct Bottles -->
+  <section class="sec" data-sec="2" id="varieties">
+    <h2 class="sr-only">পাঁচটি খাঁটি মধু, প্রতিটি আলাদা বোতলে।</h2>
+    <div class="dom-copy-block el" id="s2-copy-block">
+      <p class="sec-copy-bn">প্রতিটি মধুর জন্য আলাদা গ্লাস বোতল ও খাঁটি মানের নিশ্চয়তা।</p>
+      <p class="sec-copy-en">Click any variety below to switch the 3D bottle silhouette.</p>
+    </div>
+    <div class="sec2-switcher el" id="sec2-switcher" role="group" aria-label="বোতল ও মধু পরিবর্তন করুন"></div>
+  </section>
+
+  <!-- Section 3: Brand Trust & Order -->
+  <section class="sec" data-sec="3" id="quality">
+    <h2 class="sr-only">খাঁটি খাবার, সুস্থ জীবন।</h2>
+    <div class="serif-head serif-outline el" id="s3-outline-1" aria-hidden="true">PURE</div>
+    <div class="serif-head serif-outline el" id="s3-outline-2" aria-hidden="true">FOOD,</div>
+    <div class="serif-head serif-outline el" id="s3-outline-3" aria-hidden="true">HEALTHY.</div>
+    <div class="serif-head front-gold el" id="s3-solid-1" aria-hidden="true">100%</div>
+    <div class="serif-head front-gold el" id="s3-solid-2" aria-hidden="true">TRUST.</div>
+    <div class="sec3-grid el" id="s3-grid">
+      <div class="sec3-col"><h3>১০০% খাঁটি</h3><p>কোনো চিনি বা ভেজাল নেই — সরাসরি মৌচাক।</p></div>
+      <div class="sec3-col"><h3>রাজশাহী অরিজিন</h3><p>খাঁটি ফুলের মৌসুমে সংগৃহীত ছোট ব্যাচ।</p></div>
+      <div class="sec3-col"><h3>দ্রুত অর্ডার</h3><p>WhatsApp-এ সরাসরি কথা বলে অর্ডার করুন।</p></div>
+    </div>
+    <button class="ui-btn pill-gold el" id="s3-cta" data-add-current="1">এখনই কিনুন</button>
+    <footer class="mini-footer el" id="mini-footer">
+      <span>© ২০২৬ Prakritik Organic · খাঁটি খাবার, সুস্থ জীবন</span>
+      <span>Rajshahi, Bangladesh · <a href="tel:01832826485">01832826485</a></span>
+      <a href="https://prakritik-organic.vercel.app/shop/pure-honey" target="_blank" rel="noopener">মূল শপ দেখুন ↗</a>
+    </footer>
+  </section>
+</main>
+
+<!-- No-WebGL fallback -->
+<section class="no-3d-copy" aria-label="Prakritik Organic honey list">
+  <div class="brand-logo" style="margin-bottom:24px;">
+    <span class="brand-mark">
+      <svg viewBox="0 0 64 64" fill="#e6c65a"><g transform="translate(32 32)"><ellipse rx="4.2" ry="12" cy="-14"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(45)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(90)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(135)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(180)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(225)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(270)"/><ellipse rx="4.2" ry="12" cy="-14" transform="rotate(315)"/><circle r="7.5" fill="#123424"/><circle r="4.2" fill="#e6c65a"/></g></svg>
+    </span>
+    <span class="brand-text"><strong>প্রাকৃতিক</strong><small>খাঁটি খাবার, সুস্থ জীবন</small></span>
+  </div>
+  <h1 style="font-family:'Playfair Display',serif;color:#123424;margin:0 0 12px;">খাঁটি মধুর সংগ্রহ</h1>
+  <p style="color:#4a5b4f;">শতভাগ খাঁটি মধু, কোনো চিনি বা প্রিজারভেটিভ নেই। (WebGL disabled — showing catalog fallback.)</p>
+  <div class="no-3d-grid">
+    <article class="no-3d-card"><h3>সোনালী খাঁটি মধু</h3><p>৳330 – ৳1,090</p></article>
+    <article class="no-3d-card"><h3>প্রিমিয়াম লিচু ফুলের মধু</h3><p>৳200 – ৳800</p></article>
+    <article class="no-3d-card"><h3>মিক্সড ফুলের মধু</h3><p>৳250 – ৳1,000</p></article>
+    <article class="no-3d-card"><h3>কালাইজিরা মধু</h3><p>৳380 – ৳1,500</p></article>
+    <article class="no-3d-card"><h3>সরিষা ফুলের মধু</h3><p>৳190 – ৳750</p></article>
+  </div>
+  <button class="ui-btn pill" style="padding:14px 28px;" data-open-bag="1">অর্ডার করুন</button>
+</section>
+
+<!-- Order Drawer -->
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Prakritik Organic shopping bag" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2>আপনার কার্ট</h2>
+      <p>Prakritik Organic · Rajshahi, Bangladesh</p>
+    </div>
+    <button class="drawer-close" id="drawer-close" aria-label="Close cart">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+  <div class="drawer-foot">
+    <div class="drawer-summary">
+      <span>মোট জার: <span id="drawer-jar-total">0</span> টি</span>
+      <strong id="drawer-price-total">৳ 0</strong>
+    </div>
+    <a class="drawer-wa-btn" id="drawer-wa-btn" href="https://wa.me/8801832826485" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.8 14.07c-.24.68-1.42 1.3-1.95 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.95-.31-1.63-.6-2.86-1.23-4.73-4.12-4.87-4.31-.14-.19-1.16-1.55-1.16-2.95s.73-2.09.99-2.38c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.66.78 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37Z"/></svg>
+      WhatsApp-এ অর্ডার করুন
+    </a>
+    <p class="drawer-note" id="drawer-note">পছন্দ করা মধুর তালিকা নিয়ে WhatsApp (01832826485) খুলবে — এই পেজ থেকে সরাসরি পেমেন্ট নেওয়া হয় না।</p>
+  </div>
+</aside>
+
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------------------------------------------------------------------------
+// 1. Exact Prakritik Organic Honeys (from prakritik-organic.vercel.app/shop/pure-honey)
+// ---------------------------------------------------------------------------
+const VARIETIES = [
+  {
+    id: 'sonali',
+    index: '01',
+    word: 'SONALI',
+    bnShort: 'সোনালী',
+    bnName: 'সোনালী খাঁটি মধু',
+    enName: 'Golden Pure Honey',
+    bottleTag: 'Classic Twist Jar · Gold Lid',
+    subtitle: 'GOLDEN PURE HONEY',
+    badge: '-14%',
+    notes: 'Warm Amber · Pure Nectar · Velvet Finish',
+    viscosity: 0.78,
+    colorBar: ['#7b4b2a', '#c98818', '#f2bd46'],
+    copy1: 'শতভাগ খাঁটি মধু, কোনো চিনি বা প্রিজারভেটিভ নেই।',
+    copy2: 'Golden Pure Honey in reusable glass.',
+    heroBg: '#fbf7ee',
+    wordColor: '#123424',
+    copyColor: '#1e2c23',
+    mutedColor: '#7b887e',
+    navColor: '#123424',
+    navBg: 'rgba(255, 255, 255, 0.65)',
+    navBorder: 'rgba(18, 52, 36, 0.12)',
+    logoText: '#123424',
+    logoTag: '#c9a227',
+    pillBg: '#1d5333',
+    pillFg: '#ffffff',
+    badgeBg: '#c9a227',
+    badgeFg: '#0b2317',
+    isLight: true,
+    swatchHex: '#d98a1a',
+    honeyColor: 0xde8c16,
+    attenColor: 0x8a3d06,
+    emissive: 0xffa624,
+    emissiveIntensity: 0.40,
+    attenDist: 3.1,
+    roughness: 0.055,
+    waxPoolColor: 0xaa550b,
+    labelBg: '#fbf7ee',
+    labelInk: '#123424',
+    labelSub: '#7b4b2a',
+    labelBorder: '#c9a227',
+    sizes: [
+      { label: '২৫০ গ্রাম', price: 330, old: 380, disc: '-13% ছাড়' },
+      { label: '৫০০ গ্রাম', price: 590, old: 690, disc: '-14% ছাড়' },
+      { label: '১ কেজি', price: 1090, old: 1250, disc: '-13% ছাড়' },
+    ],
+    defaultSizeIdx: 1,
+    screenLenD: 500,
+    screenLenM: 244,
+  },
+  {
+    id: 'litchi',
+    index: '02',
+    word: 'LITCHI',
+    bnShort: 'লিচু ফুল',
+    bnName: 'প্রিমিয়াম লিচু ফুলের মধু',
+    enName: 'Premium Litchi Flower Honey',
+    bottleTag: 'Hexagonal Faceted Jar · Forest Cap',
+    subtitle: 'PREMIUM LITCHI BLOSSOM',
+    badge: '-23%',
+    notes: 'Lychee Blossom · Light Gold · Floral Crisp',
+    viscosity: 0.56,
+    colorBar: ['#9e6f12', '#deb13a', '#fae28a'],
+    copy1: 'প্রিমিয়াম লিচু বাগানের টাটকা ফুল থেকে সংগৃহীত হালকা সুবাসের মধু।',
+    copy2: 'Faceted hexagonal glass, orchard bloom.',
+    heroBg: '#f4edda',
+    wordColor: '#1d5333',
+    copyColor: '#1e2c23',
+    mutedColor: '#4a5b4f',
+    navColor: '#123424',
+    navBg: 'rgba(255, 255, 255, 0.60)',
+    navBorder: 'rgba(18, 52, 36, 0.14)',
+    logoText: '#123424',
+    logoTag: '#a06b42',
+    pillBg: '#123424',
+    pillFg: '#e6c65a',
+    badgeBg: '#e0643f',
+    badgeFg: '#ffffff',
+    isLight: true,
+    swatchHex: '#ebb834',
+    honeyColor: 0xf0be38,
+    attenColor: 0xba8010,
+    emissive: 0xffd554,
+    emissiveIntensity: 0.44,
+    attenDist: 4.1,
+    roughness: 0.045,
+    waxPoolColor: 0xc28612,
+    labelBg: '#fdf9ef',
+    labelInk: '#123424',
+    labelSub: '#2f7d4f',
+    labelBorder: '#c9a227',
+    sizes: [
+      { label: '২৫০ মিলি', price: 200, old: 260, disc: '-23% ছাড়' },
+      { label: '৫০০ মিলি', price: 400, old: 520, disc: '-23% ছাড়' },
+      { label: '১ কেজি', price: 800, old: 1050, disc: '-24% ছাড়' },
+    ],
+    defaultSizeIdx: 1,
+    screenLenD: 492,
+    screenLenM: 238,
+  },
+  {
+    id: 'mixed',
+    index: '03',
+    word: 'MIXED',
+    bnShort: 'মিক্সড ফুল',
+    bnName: 'মিক্সড ফুলের মধু',
+    enName: 'Mixed Flower Honey',
+    bottleTag: 'Tall Apothecary Bottle · Cork & Wax',
+    subtitle: 'MULTI-FLORA WILD HARVEST',
+    badge: '-22%',
+    notes: 'Wildflowers · Rich Amber · Balanced Sweet',
+    viscosity: 0.72,
+    colorBar: ['#61320a', '#b66912', '#e8a832'],
+    copy1: 'বহু ঋতুর বুনো ফুলের নির্যাস — গন্ধে ও স্বাদে ভরপুর খাঁটি মধু।',
+    copy2: 'Tall apothecary bottle with cork & twine.',
+    heroBg: '#123424',
+    wordColor: '#e6c65a',
+    copyColor: '#fbf7ee',
+    mutedColor: 'rgba(251,247,238,0.72)',
+    navColor: '#fbf7ee',
+    navBg: 'rgba(11, 35, 23, 0.56)',
+    navBorder: 'rgba(230, 198, 90, 0.28)',
+    logoText: '#fbf7ee',
+    logoTag: '#e6c65a',
+    pillBg: '#e6c65a',
+    pillFg: '#0b2317',
+    badgeBg: '#c9a227',
+    badgeFg: '#0b2317',
+    isLight: false,
+    swatchHex: '#c87718',
+    honeyColor: 0xc97412,
+    attenColor: 0x6f3204,
+    emissive: 0xeb9018,
+    emissiveIntensity: 0.48,
+    attenDist: 3.0,
+    roughness: 0.055,
+    waxPoolColor: 0x8d4108,
+    labelBg: '#123424',
+    labelInk: '#e6c65a',
+    labelSub: '#fbf7ee',
+    labelBorder: '#c9a227',
+    sizes: [
+      { label: '২৫০ মিলি', price: 250, old: 320, disc: '-22% ছাড়' },
+      { label: '৫০০ মিলি', price: 500, old: 640, disc: '-22% ছাড়' },
+      { label: '১ কেজি', price: 1000, old: 1280, disc: '-22% ছাড়' },
+    ],
+    defaultSizeIdx: 1,
+    screenLenD: 540,
+    screenLenM: 262,
+  },
+  {
+    id: 'kalojira',
+    index: '04',
+    word: 'KALOJIRA',
+    bnShort: 'কালাইজিরা',
+    bnName: 'কালাইজিরা মধু',
+    enName: 'Black Seed Flower Honey',
+    bottleTag: 'Wide Reserve Jar · Matte Black Cap',
+    subtitle: 'DARK MONOFLORAL RESERVE',
+    badge: '-21%',
+    notes: 'Dark Amber · Earthy Spice · Bold Finish',
+    viscosity: 0.88,
+    colorBar: ['#240e04', '#6d2d0d', '#c77a2c'],
+    copy1: 'গাঢ় রঙ ও অনন্য স্বাদের বিরল কালাইজিরা ফুলের খাঁটি মধু।',
+    copy2: 'Wide reserve jar, dark embossed cap.',
+    heroBg: '#0b2317',
+    wordColor: '#c9a227',
+    copyColor: '#f4edda',
+    mutedColor: 'rgba(244,237,218,0.68)',
+    navColor: '#f4edda',
+    navBg: 'rgba(18, 52, 36, 0.56)',
+    navBorder: 'rgba(201, 162, 39, 0.30)',
+    logoText: '#fbf7ee',
+    logoTag: '#e6c65a',
+    pillBg: '#c9a227',
+    pillFg: '#0b2317',
+    badgeBg: '#b23a2b',
+    badgeFg: '#ffffff',
+    isLight: false,
+    swatchHex: '#6e3214',
+    honeyColor: 0x6b2c0e,
+    attenColor: 0x2e0c02,
+    emissive: 0x9e3d12,
+    emissiveIntensity: 0.60,
+    attenDist: 2.3,
+    roughness: 0.06,
+    waxPoolColor: 0x4c1d08,
+    labelBg: '#121916',
+    labelInk: '#e6c65a',
+    labelSub: '#dfd8c3',
+    labelBorder: '#c9a227',
+    sizes: [
+      { label: '২৫০ মিলি', price: 380, old: 480, disc: '-21% ছাড়' },
+      { label: '৫০০ মিলি', price: 750, old: 950, disc: '-21% ছাড়' },
+      { label: '১ কেজি', price: 1500, old: 1900, disc: '-21% ছাড়' },
+    ],
+    defaultSizeIdx: 1,
+    screenLenD: 454,
+    screenLenM: 224,
+  },
+  {
+    id: 'sorisha',
+    index: '05',
+    word: 'SORISHA',
+    bnShort: 'সরিষা ফুল',
+    bnName: 'সরিষা ফুলের মধু',
+    enName: 'Mustard Flower Honey',
+    bottleTag: 'Fluted Decanter · Turned Wood Cap',
+    subtitle: 'WINTER MUSTARD HARVEST',
+    badge: '-21%',
+    notes: 'Creamy Gold · Pollen Soft · Mild Warmth',
+    viscosity: 0.92,
+    colorBar: ['#7b4b2a', '#d8b442', '#f7e69b'],
+    copy1: 'শীতের সোনালী সরিষা ক্ষেতের প্রাকৃতিকভাবে জমাট বাঁধা ক্রিমী মধু।',
+    copy2: 'Vertical-fluted glass, turned wood stopper.',
+    heroBg: '#f6eed1',
+    wordColor: '#7b4b2a',
+    copyColor: '#1e2c23',
+    mutedColor: '#6d5438',
+    navColor: '#123424',
+    navBg: 'rgba(255, 255, 255, 0.62)',
+    navBorder: 'rgba(123, 75, 42, 0.20)',
+    logoText: '#123424',
+    logoTag: '#7b4b2a',
+    pillBg: '#7b4b2a',
+    pillFg: '#fbf7ee',
+    badgeBg: '#123424',
+    badgeFg: '#e6c65a',
+    isLight: true,
+    swatchHex: '#dfc056',
+    honeyColor: 0xe6c34d,
+    attenColor: 0xac831a,
+    emissive: 0xf4d35e,
+    emissiveIntensity: 0.36,
+    attenDist: 2.8,
+    roughness: 0.14,
+    waxPoolColor: 0xb78f1e,
+    labelBg: '#fdf7e3',
+    labelInk: '#7b4b2a',
+    labelSub: '#123424',
+    labelBorder: '#c9a227',
+    sizes: [
+      { label: '২৫০ মিলি', price: 190, old: 250, disc: '-24% ছাড়' },
+      { label: '৫০০ মিলি', price: 380, old: 480, disc: '-21% ছাড়' },
+      { label: '১ কেজি', price: 750, old: 950, disc: '-21% ছাড়' },
+    ],
+    defaultSizeIdx: 1,
+    screenLenD: 516,
+    screenLenM: 252,
+  },
+];
+
+// Cart state
+const bag = {};
+VARIETIES.forEach((v) => { bag[v.id] = { qty: 0, sizeIdx: v.defaultSizeIdx }; });
+
+// ---------------------------------------------------------------------------
+// 2. Scaling & Typography Metrics
+// ---------------------------------------------------------------------------
+const root = document.documentElement;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const veil = document.getElementById('veil');
+
+let vw = window.innerWidth;
+let vh = window.innerHeight;
+let isMobile = vw < 820 || vw / vh < 0.9;
+let DW = isMobile ? 390 : 1440;
+let DH = isMobile ? 844 : 900;
+let S = Math.min(vw / DW, vh / DH);
+let OX = (vw - DW * S) / 2;
+let OY = (vh - DH * S) / 2;
+let capRatio = 0.71;
+let capTopOffset = 0.14;
+
+function px(x) { return OX + x * S; }
+function py(y) { return OY + y * S; }
+function smoothstep(a, b, x) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+function measureFontMetrics() {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = '800 100px "Playfair Display", Georgia, serif';
+  const m = ctx.measureText('H');
+  const asc = m.actualBoundingBoxAscent || 71;
+  capRatio = Math.max(0.64, Math.min(0.84, asc / 100));
+  const fAsc = m.fontBoundingBoxAscent || 96;
+  const fDesc = m.fontBoundingBoxDescent || 24;
+  const halfLead = (100 - (fAsc + fDesc)) / 2;
+  capTopOffset = Math.max(0.02, Math.min(0.26, (halfLead + (fAsc - asc)) / 100));
+}
+
+function placeSerifCapCentre(el, { left, right, capCenterY, cap }) {
+  const fontSize = (cap / capRatio) * S;
+  el.style.fontSize = `${fontSize.toFixed(2)}px`;
+  el.style.lineHeight = '1';
+  const topY = py(capCenterY) - (cap * 0.5 * S) - capTopOffset * fontSize;
+  el.style.top = `${topY.toFixed(2)}px`;
+  if (right !== undefined) {
+    el.style.left = 'auto';
+    el.style.right = `${(vw - px(right)).toFixed(2)}px`;
+  } else {
+    el.style.left = `${px(left).toFixed(2)}px`;
+    el.style.right = 'auto';
+  }
+}
+
+async function waitForFonts() {
+  const loads = [
+    document.fonts.load('800 100px "Playfair Display"'),
+    document.fonts.load('600 40px "Playfair Display"'),
+    document.fonts.load('italic 500 26px "Playfair Display"'),
+    document.fonts.load('400 32px "Tiro Bangla"'),
+    document.fonts.load('italic 400 24px "Tiro Bangla"'),
+    document.fonts.load('500 20px "Hind Siliguri"'),
+    document.fonts.load('600 20px "Hind Siliguri"'),
+    document.fonts.load('700 24px "Hind Siliguri"'),
+  ];
+  await Promise.race([Promise.allSettled(loads), new Promise((r) => setTimeout(r, 3200))]);
+  measureFontMetrics();
+}
+
+// ---------------------------------------------------------------------------
+// 3. Switchers & Cart Drawer
+// ---------------------------------------------------------------------------
+let currentIdx = 0;
+let pendingIdx = 0;
+let switching = false;
+let switchStart = 0;
+let swappedMid = false;
+let lastAutoReset = performance.now();
+let hoverPause = false;
+let drawerOpen = false;
+let domToneTimer = 0;
+let onSelectVariety = () => {};
+
+const heroSwitcher = document.getElementById('hero-switcher');
+const sec2Switcher = document.getElementById('sec2-switcher');
+const cartCountLabel = document.getElementById('cart-count-label');
+const shapeTag = document.getElementById('shape-tag');
+const drawerBackdrop = document.getElementById('drawer-backdrop');
+const drawer = document.getElementById('drawer');
+const drawerBody = document.getElementById('drawer-body');
+const drawerJarTotal = document.getElementById('drawer-jar-total');
+const drawerPriceTotal = document.getElementById('drawer-price-total');
+const drawerWaBtn = document.getElementById('drawer-wa-btn');
+
+function formatBDT(n) { return `৳ ${Number(n).toLocaleString('en-US')}`; }
+
+function buildSwitchers() {
+  heroSwitcher.innerHTML = '';
+  sec2Switcher.innerHTML = '';
+  VARIETIES.forEach((v, idx) => {
+    const b1 = document.createElement('button');
+    b1.className = 'swatch-btn';
+    b1.type = 'button';
+    b1.setAttribute('aria-pressed', idx === currentIdx ? 'true' : 'false');
+    b1.innerHTML = `<span class="swatch-dot" style="background:${v.swatchHex}"></span><span>${v.bnShort}</span>`;
+    b1.addEventListener('click', () => onSelectVariety(idx));
+    heroSwitcher.appendChild(b1);
+
+    const b2 = document.createElement('button');
+    b2.className = 'sec2-chip';
+    b2.type = 'button';
+    b2.setAttribute('aria-pressed', idx === currentIdx ? 'true' : 'false');
+    b2.innerHTML = `<span class="swatch-dot" style="background:${v.swatchHex}"></span><span>${v.index} · ${v.bnShort}</span>`;
+    b2.addEventListener('click', () => onSelectVariety(idx));
+    sec2Switcher.appendChild(b2);
+  });
+  heroSwitcher.addEventListener('pointerenter', () => { hoverPause = true; });
+  heroSwitcher.addEventListener('pointerleave', () => { hoverPause = false; lastAutoReset = performance.now(); });
+}
+
+function syncSwitcherUI(idx) {
+  [...heroSwitcher.children].forEach((b, i) => b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'));
+  [...sec2Switcher.children].forEach((b, i) => b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'));
+  const v = VARIETIES[idx];
+  const defSz = v.sizes[v.defaultSizeIdx];
+  shapeTag.textContent = v.bottleTag;
+  document.getElementById('hero-badge-val').textContent = v.badge;
+  document.getElementById('hero-meta-eyebrow').textContent = `${v.index} / 05 · ${v.bnName} · ৳${defSz.price} (${defSz.label})`;
+  document.getElementById('hero-bn-title').textContent = v.bnName;
+  document.getElementById('hero-copy-bn').textContent = v.copy1;
+  document.getElementById('hero-copy-en').textContent = v.copy2;
+  document.getElementById('sr-hero-word').textContent = `প্রাকৃতিক — ${v.bnName} (${v.enName})`;
+  document.getElementById('sr-hero-copy').textContent = `${v.copy1} ${v.copy2}`;
+}
+
+function renderBag() {
+  let count = 0;
+  let total = 0;
+  const waLines = [];
+  drawerBody.innerHTML = '';
+
+  VARIETIES.forEach((v, idx) => {
+    const st = bag[v.id];
+    const sz = v.sizes[st.sizeIdx];
+    count += st.qty;
+    total += st.qty * sz.price;
+    if (st.qty > 0) waLines.push(`- ${v.bnName} (${sz.label}) × ${st.qty} = ৳${st.qty * sz.price}`);
+
+    const card = document.createElement('div');
+    card.className = 'jar-item';
+    card.innerHTML = `
+      <div class="jar-item-top">
+        <div class="jar-title-wrap">
+          <span class="jar-swatch" style="background:${v.swatchHex}"></span>
+          <div>
+            <h3 class="jar-title">${v.bnName}</h3>
+            <p class="jar-sub">${v.enName} · ${v.bottleTag}</p>
+          </div>
+        </div>
+        <div class="jar-price-box">
+          <span class="jar-price">${formatBDT(sz.price)}</span>
+          <span class="jar-old">${formatBDT(sz.old)}</span>
+          <span class="jar-disc">${sz.disc}</span>
+        </div>
+      </div>
+      <div class="jar-controls">
+        <div class="size-group" role="group" aria-label="Weight for ${v.bnName}">
+          ${v.sizes.map((s, si) => `<button type="button" class="size-btn ${si === st.sizeIdx ? 'active' : ''}" data-si="${si}">${s.label}</button>`).join('')}
+        </div>
+        <button type="button" class="preview-3d-btn" data-prev="${idx}">3D দেখুন</button>
+        <div class="qty-wrap">
+          <button type="button" class="qty-btn" data-delta="-1" aria-label="Decrease ${v.bnName}">−</button>
+          <span class="qty-num">${st.qty}</span>
+          <button type="button" class="qty-btn" data-delta="1" aria-label="Increase ${v.bnName}">+</button>
+        </div>
+      </div>
+    `;
+    card.querySelectorAll('.size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { st.sizeIdx = Number(btn.dataset.si); renderBag(); });
+    });
+    card.querySelector('.preview-3d-btn').addEventListener('click', () => {
+      onSelectVariety(idx); closeDrawer(); window.scrollToSection(0);
+    });
+    card.querySelectorAll('.qty-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        st.qty = Math.max(0, st.qty + Number(btn.dataset.delta));
+        renderBag();
+      });
+    });
+    drawerBody.appendChild(card);
+  });
+
+  cartCountLabel.textContent = String(count);
+  drawerJarTotal.textContent = String(count);
+  drawerPriceTotal.textContent = formatBDT(total);
+
+  const msg = waLines.length
+    ? `আসসালামু আলাইকুম, আমি Prakritik Organic থেকে অর্ডার করতে চাই:\n${waLines.join('\n')}\nমোট: ৳${total}`
+    : `আসসালামু আলাইকুম, আমি Prakritik Organic-এর খাঁটি মধু সম্পর্কে জানতে চাই।`;
+  drawerWaBtn.href = `https://wa.me/8801832826485?text=${encodeURIComponent(msg)}`;
+}
+
+function openDrawer() {
+  drawerOpen = true;
+  drawer.classList.add('open');
+  drawerBackdrop.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  renderBag();
+}
+function closeDrawer() {
+  drawerOpen = false;
+  drawer.classList.remove('open');
+  drawerBackdrop.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+  lastAutoReset = performance.now();
+}
+
+document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+drawerBackdrop.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerOpen) closeDrawer(); });
+document.querySelectorAll('[data-open-bag]').forEach((el) => el.addEventListener('click', openDrawer));
+document.querySelectorAll('[data-add-current]').forEach((el) => {
+  el.addEventListener('click', () => {
+    const v = VARIETIES[pendingIdx];
+    bag[v.id].qty += 1;
+    openDrawer();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 4. DOM Layout
+// ---------------------------------------------------------------------------
+function layoutDOM() {
+  vw = window.innerWidth;
+  vh = window.innerHeight;
+  isMobile = vw < 820 || vw / vh < 0.9;
+  DW = isMobile ? 390 : 1440;
+  DH = isMobile ? 844 : 900;
+  S = Math.min(vw / DW, vh / DH);
+  OX = (vw - DW * S) / 2;
+  OY = (vh - DH * S) / 2;
+
+  document.querySelectorAll('.sec').forEach((sec) => { sec.style.height = `${vh}px`; });
+
+  const logo = document.getElementById('logo-btn');
+  const navBar = document.getElementById('nav-bar');
+  const cartPill = document.getElementById('cart-pill');
+  const heroOrder = document.getElementById('hero-order-pill');
+  const wordHit = document.getElementById('word-hit');
+  const dragHint = document.getElementById('drag-hint');
+
+  const s1o1 = document.getElementById('s1-outline-1');
+  const s1o2 = document.getElementById('s1-outline-2');
+  const s1o3 = document.getElementById('s1-outline-3');
+  const s1a = document.getElementById('s1-solid-1');
+  const s1b = document.getElementById('s1-solid-2');
+  const s1cta = document.getElementById('s1-cta');
+  const s3o1 = document.getElementById('s3-outline-1');
+  const s3o2 = document.getElementById('s3-outline-2');
+  const s3o3 = document.getElementById('s3-outline-3');
+  const s3a = document.getElementById('s3-solid-1');
+  const s3b = document.getElementById('s3-solid-2');
+  const s3cta = document.getElementById('s3-cta');
+  const miniFooter = document.getElementById('mini-footer');
+
+  const heroBadge = document.getElementById('hero-badge');
+  const heroCopyBlock = document.getElementById('hero-copy-block');
+  const heroBnTitle = document.getElementById('hero-bn-title');
+  const heroEyebrow = document.getElementById('hero-meta-eyebrow');
+  const heroCopyEn = document.getElementById('hero-copy-en');
+  const s1CopyBlock = document.getElementById('s1-copy-block');
+  const s2CopyBlock = document.getElementById('s2-copy-block');
+  const s3Grid = document.getElementById('s3-grid');
+
+  if (!isMobile) {
+    logo.style.left = `${px(54).toFixed(1)}px`;
+    logo.style.top = `${(py(46) - 20 * S).toFixed(1)}px`;
+    logo.style.transform = `scale(${Math.min(1.1, Math.max(0.82, S)).toFixed(3)})`;
+    logo.style.transformOrigin = 'left center';
+
+    navBar.style.display = 'inline-flex';
+    navBar.style.left = '50%';
+    navBar.style.transform = 'translateX(-50%)';
+    navBar.style.top = `${(py(46) - 22 * S).toFixed(1)}px`;
+
+    cartPill.style.padding = `0 ${(18 * S).toFixed(1)}px`;
+    cartPill.style.height = `${(44 * S).toFixed(1)}px`;
+    cartPill.style.right = `${(vw - px(1386)).toFixed(1)}px`;
+    cartPill.style.left = 'auto';
+    cartPill.style.top = `${(py(46) - 22 * S).toFixed(1)}px`;
+    cartPill.style.fontSize = `${Math.max(12.5, 13.5 * S).toFixed(1)}px`;
+
+    shapeTag.style.left = `${px(54).toFixed(1)}px`;
+    shapeTag.style.top = `${py(126).toFixed(1)}px`;
+    shapeTag.style.transform = 'none';
+    shapeTag.style.fontSize = `${Math.max(10.5, 11 * S).toFixed(1)}px`;
+
+    const bs = Math.round(98 * S);
+    heroBadge.style.width = `${bs}px`;
+    heroBadge.style.height = `${bs}px`;
+    heroBadge.style.left = `${(px(126) - bs / 2).toFixed(1)}px`;
+    heroBadge.style.top = `${(py(234) - bs / 2).toFixed(1)}px`;
+    heroBadge.querySelector('strong').style.fontSize = `${(26 * S).toFixed(1)}px`;
+    heroBadge.querySelector('small').style.fontSize = `${(12 * S).toFixed(1)}px`;
+
+    heroCopyBlock.style.left = `${px(54).toFixed(1)}px`;
+    heroCopyBlock.style.right = 'auto';
+    heroCopyBlock.style.top = `${py(710).toFixed(1)}px`;
+    heroCopyBlock.style.width = `${(408 * S).toFixed(1)}px`;
+    heroCopyBlock.style.textAlign = 'left';
+    heroEyebrow.style.display = 'block';
+    heroBnTitle.style.display = 'none';
+    heroCopyEn.style.display = 'block';
+
+    wordHit.style.left = `${px(120).toFixed(1)}px`;
+    wordHit.style.width = `${(1200 * S).toFixed(1)}px`;
+    wordHit.style.top = `${(py(426) - 190 * S).toFixed(1)}px`;
+    wordHit.style.height = `${(380 * S).toFixed(1)}px`;
+
+    heroSwitcher.style.left = '50%';
+    heroSwitcher.style.transform = 'translateX(-50%)';
+    heroSwitcher.style.top = `${(py(786) - 24 * S).toFixed(1)}px`;
+    heroSwitcher.style.flexWrap = 'nowrap';
+    heroSwitcher.style.maxWidth = 'none';
+    heroSwitcher.querySelectorAll('.swatch-btn').forEach((b) => {
+      b.style.padding = '8px 13px';
+      b.style.fontSize = '12.5px';
+      b.style.minHeight = '36px';
+    });
+
+    dragHint.style.left = '50%';
+    dragHint.style.transform = 'translateX(-50%)';
+    dragHint.style.top = `${py(724).toFixed(1)}px`;
+    dragHint.style.fontSize = '11px';
+
+    heroOrder.style.padding = `0 ${(26 * S).toFixed(1)}px`;
+    heroOrder.style.height = `${(48 * S).toFixed(1)}px`;
+    heroOrder.style.right = `${(vw - px(1386)).toFixed(1)}px`;
+    heroOrder.style.left = 'auto';
+    heroOrder.style.top = `${(py(786) - 24 * S).toFixed(1)}px`;
+    heroOrder.style.fontSize = `${Math.max(13, 14.5 * S).toFixed(1)}px`;
+
+    const outLwD = `${Math.max(1.2, 1.55 * S).toFixed(2)}px`;
+    [s1o1, s1o2, s1o3, s3o1, s3o2, s3o3].forEach((el) => el.style.setProperty('--outline-lw', outLwD));
+    placeSerifCapCentre(s1o1, { left: 56, capCenterY: 252, cap: 120 });
+    placeSerifCapCentre(s1o2, { left: 56, capCenterY: 406, cap: 120 });
+    placeSerifCapCentre(s1o3, { left: 56, capCenterY: 560, cap: 120 });
+    placeSerifCapCentre(s1a, { right: 1384, capCenterY: 274, cap: 150 });
+    placeSerifCapCentre(s1b, { right: 1384, capCenterY: 446, cap: 150 });
+    s1CopyBlock.style.left = `${px(56).toFixed(1)}px`;
+    s1CopyBlock.style.top = `${py(716).toFixed(1)}px`;
+    s1CopyBlock.style.width = `${(620 * S).toFixed(1)}px`;
+    s1CopyBlock.querySelector('.sec-copy-en').style.display = 'block';
+    s1cta.style.padding = `0 ${(26 * S).toFixed(1)}px`;
+    s1cta.style.height = `${(50 * S).toFixed(1)}px`;
+    s1cta.style.right = `${(vw - px(1384)).toFixed(1)}px`;
+    s1cta.style.left = 'auto';
+    s1cta.style.top = `${(py(616) - 25 * S).toFixed(1)}px`;
+    s1cta.style.fontSize = `${Math.max(13, 15 * S).toFixed(1)}px`;
+
+    s2CopyBlock.style.left = `${px(56).toFixed(1)}px`;
+    s2CopyBlock.style.top = `${py(646).toFixed(1)}px`;
+    s2CopyBlock.style.width = `${(560 * S).toFixed(1)}px`;
+    s2CopyBlock.querySelector('.sec-copy-en').style.display = 'block';
+    sec2Switcher.style.left = `${px(56).toFixed(1)}px`;
+    sec2Switcher.style.top = `${py(756).toFixed(1)}px`;
+    sec2Switcher.style.transform = 'none';
+    sec2Switcher.style.width = `${(620 * S).toFixed(1)}px`;
+    sec2Switcher.style.flexWrap = 'wrap';
+    sec2Switcher.querySelectorAll('.sec2-chip').forEach((b) => {
+      b.style.padding = '8px 13px';
+      b.style.fontSize = '12.5px';
+      b.style.minHeight = '36px';
+    });
+
+    placeSerifCapCentre(s3o1, { left: 56, capCenterY: 210, cap: 112 });
+    placeSerifCapCentre(s3o2, { left: 56, capCenterY: 354, cap: 112 });
+    placeSerifCapCentre(s3o3, { left: 56, capCenterY: 498, cap: 112 });
+    placeSerifCapCentre(s3a, { right: 1386, capCenterY: 192, cap: 126 });
+    placeSerifCapCentre(s3b, { right: 1386, capCenterY: 332, cap: 126 });
+    s3Grid.style.left = `${px(56).toFixed(1)}px`;
+    s3Grid.style.right = `${(vw - px(1386)).toFixed(1)}px`;
+    s3Grid.style.top = `${py(718).toFixed(1)}px`;
+    s3Grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+    s3Grid.style.gap = `${(28 * S).toFixed(1)}px`;
+    s3cta.style.padding = `0 ${(28 * S).toFixed(1)}px`;
+    s3cta.style.height = `${(50 * S).toFixed(1)}px`;
+    s3cta.style.right = `${(vw - px(1386)).toFixed(1)}px`;
+    s3cta.style.left = 'auto';
+    s3cta.style.top = `${(py(570) - 25 * S).toFixed(1)}px`;
+    s3cta.style.fontSize = `${Math.max(13, 15 * S).toFixed(1)}px`;
+
+    miniFooter.style.padding = `${(16 * S).toFixed(1)}px ${Math.max(76, vw - px(1386) + 22).toFixed(1)}px ${(16 * S).toFixed(1)}px ${px(56).toFixed(1)}px`;
+    miniFooter.style.fontSize = `${Math.max(10.5, 11.5 * S).toFixed(1)}px`;
+    miniFooter.children[1].style.display = 'inline';
+  } else {
+    logo.style.left = `${px(18).toFixed(1)}px`;
+    logo.style.top = `${(py(32) - 16 * S).toFixed(1)}px`;
+    logo.style.transform = `scale(${Math.min(0.95, 0.80 * S).toFixed(3)})`;
+    logo.style.transformOrigin = 'left center';
+
+    navBar.style.display = 'none';
+
+    cartPill.style.padding = '0 13px';
+    cartPill.style.height = '36px';
+    cartPill.style.right = `${Math.max(14, vw - px(374)).toFixed(1)}px`;
+    cartPill.style.left = 'auto';
+    cartPill.style.top = `${(py(32) - 12 * S).toFixed(1)}px`;
+    cartPill.style.fontSize = '12.5px';
+
+    shapeTag.style.left = '50%';
+    shapeTag.style.transform = 'translateX(-50%)';
+    shapeTag.style.top = `${py(92).toFixed(1)}px`;
+    shapeTag.style.fontSize = '10px';
+
+    const bs = Math.round(62 * S);
+    heroBadge.style.width = `${bs}px`;
+    heroBadge.style.height = `${bs}px`;
+    heroBadge.style.left = `${(px(318) - bs / 2).toFixed(1)}px`;
+    heroBadge.style.top = `${(py(206) - bs / 2).toFixed(1)}px`;
+    heroBadge.querySelector('strong').style.fontSize = `${(16 * S).toFixed(1)}px`;
+    heroBadge.querySelector('small').style.fontSize = `${(9.5 * S).toFixed(1)}px`;
+
+    heroCopyBlock.style.left = `${px(22).toFixed(1)}px`;
+    heroCopyBlock.style.right = `${Math.max(16, vw - px(368)).toFixed(1)}px`;
+    heroCopyBlock.style.width = 'auto';
+    heroCopyBlock.style.top = `${py(576).toFixed(1)}px`;
+    heroCopyBlock.style.textAlign = 'center';
+    heroEyebrow.style.display = 'none';
+    heroBnTitle.style.display = 'block';
+    heroBnTitle.style.fontSize = `${Math.max(18, 20 * S).toFixed(1)}px`;
+    heroCopyEn.style.display = 'none';
+    heroCopyBlock.querySelector('.hero-copy-bn').style.fontSize = `${Math.max(12.5, 13.5 * S).toFixed(1)}px`;
+
+    wordHit.style.left = `${px(18).toFixed(1)}px`;
+    wordHit.style.width = `${(354 * S).toFixed(1)}px`;
+    wordHit.style.top = `${(py(346) - 108 * S).toFixed(1)}px`;
+    wordHit.style.height = `${(216 * S).toFixed(1)}px`;
+
+    dragHint.style.left = '50%';
+    dragHint.style.transform = 'translateX(-50%)';
+    dragHint.style.top = `${py(538).toFixed(1)}px`;
+    dragHint.style.fontSize = '10px';
+
+    heroSwitcher.style.left = '50%';
+    heroSwitcher.style.transform = 'translateX(-50%)';
+    heroSwitcher.style.top = `${py(702).toFixed(1)}px`;
+    heroSwitcher.style.maxWidth = `${vw - 12}px`;
+    heroSwitcher.style.flexWrap = 'nowrap';
+    heroSwitcher.style.gap = '2px';
+    heroSwitcher.style.padding = '4px';
+    heroSwitcher.querySelectorAll('.swatch-btn').forEach((b) => {
+      b.style.padding = '6px 6.5px';
+      b.style.gap = '3.5px';
+      b.style.fontSize = '10px';
+      b.style.minHeight = '32px';
+      const dot = b.querySelector('.swatch-dot');
+      if (dot) { dot.style.width = '7px'; dot.style.height = '7px'; }
+    });
+
+    heroOrder.style.padding = '0 24px';
+    heroOrder.style.height = '42px';
+    heroOrder.style.left = '50%';
+    heroOrder.style.right = 'auto';
+    heroOrder.style.transform = 'translateX(-50%)';
+    heroOrder.style.top = `${py(766).toFixed(1)}px`;
+    heroOrder.style.fontSize = '13.5px';
+
+    const outLwM = `${Math.max(1.1, 1.3 * S).toFixed(2)}px`;
+    [s1o1, s1o2, s1o3, s3o1, s3o2, s3o3].forEach((el) => el.style.setProperty('--outline-lw', outLwM));
+    placeSerifCapCentre(s1o1, { left: 20, capCenterY: 126, cap: 50 });
+    placeSerifCapCentre(s1o2, { left: 20, capCenterY: 188, cap: 50 });
+    placeSerifCapCentre(s1o3, { left: 20, capCenterY: 250, cap: 50 });
+    placeSerifCapCentre(s1a, { right: 372, capCenterY: 548, cap: 50 });
+    placeSerifCapCentre(s1b, { right: 372, capCenterY: 610, cap: 50 });
+    s1CopyBlock.style.left = `${px(20).toFixed(1)}px`;
+    s1CopyBlock.style.top = `${py(678).toFixed(1)}px`;
+    s1CopyBlock.style.width = `${(346 * S).toFixed(1)}px`;
+    s1CopyBlock.querySelector('.sec-copy-bn').style.fontSize = '13.5px';
+    s1CopyBlock.querySelector('.sec-copy-en').style.display = 'none';
+    s1cta.style.padding = '0 22px';
+    s1cta.style.height = '42px';
+    s1cta.style.left = `${px(20).toFixed(1)}px`;
+    s1cta.style.right = 'auto';
+    s1cta.style.top = `${py(766).toFixed(1)}px`;
+    s1cta.style.fontSize = '13px';
+
+    s2CopyBlock.style.left = `${px(20).toFixed(1)}px`;
+    s2CopyBlock.style.top = `${py(198).toFixed(1)}px`;
+    s2CopyBlock.style.width = `${(346 * S).toFixed(1)}px`;
+    s2CopyBlock.querySelector('.sec-copy-bn').style.fontSize = '13px';
+    s2CopyBlock.querySelector('.sec-copy-en').style.display = 'none';
+    sec2Switcher.style.left = '50%';
+    sec2Switcher.style.transform = 'translateX(-50%)';
+    sec2Switcher.style.top = `${py(764).toFixed(1)}px`;
+    sec2Switcher.style.width = 'auto';
+    sec2Switcher.style.maxWidth = `${vw - 12}px`;
+    sec2Switcher.style.flexWrap = 'nowrap';
+    sec2Switcher.style.gap = '3px';
+    sec2Switcher.querySelectorAll('.sec2-chip').forEach((b) => {
+      b.style.padding = '6px 6.5px';
+      b.style.gap = '3.5px';
+      b.style.fontSize = '10px';
+      b.style.minHeight = '32px';
+      const lbl = b.querySelector('span:last-child');
+      if (lbl && lbl.textContent.includes('·')) lbl.textContent = lbl.textContent.split('·')[1].trim();
+      const dot = b.querySelector('.swatch-dot');
+      if (dot) { dot.style.width = '7px'; dot.style.height = '7px'; }
+    });
+
+    placeSerifCapCentre(s3o1, { left: 20, capCenterY: 112, cap: 42 });
+    placeSerifCapCentre(s3o2, { left: 20, capCenterY: 162, cap: 42 });
+    placeSerifCapCentre(s3o3, { left: 20, capCenterY: 212, cap: 42 });
+    placeSerifCapCentre(s3a, { right: 372, capCenterY: 312, cap: 38 });
+    placeSerifCapCentre(s3b, { right: 372, capCenterY: 360, cap: 38 });
+    s3Grid.style.left = `${px(20).toFixed(1)}px`;
+    s3Grid.style.right = `${Math.max(16, vw - px(370)).toFixed(1)}px`;
+    s3Grid.style.top = `${py(544).toFixed(1)}px`;
+    s3Grid.style.gridTemplateColumns = '1fr';
+    s3Grid.style.gap = '12px';
+    s3Grid.querySelectorAll('.sec3-col').forEach((c) => { c.style.borderLeft = '0'; c.style.paddingLeft = '0'; });
+    s3cta.style.padding = '0 22px';
+    s3cta.style.height = '42px';
+    s3cta.style.left = `${px(20).toFixed(1)}px`;
+    s3cta.style.right = 'auto';
+    s3cta.style.top = `${py(754).toFixed(1)}px`;
+    s3cta.style.fontSize = '13px';
+
+    miniFooter.style.padding = `10px ${Math.max(14, px(18)).toFixed(1)}px`;
+    miniFooter.style.fontSize = '9.5px';
+    miniFooter.children[1].style.display = 'none';
+  }
+}
+
+function applyDomTone(v, immediate = false) {
+  const rs = document.documentElement.style;
+  rs.setProperty('--accent', v.wordColor);
+  rs.setProperty('--nav', v.navColor);
+  rs.setProperty('--nav-bg', v.navBg);
+  rs.setProperty('--nav-border', v.navBorder);
+  rs.setProperty('--logo-text', v.logoText);
+  rs.setProperty('--logo-tag', v.logoTag);
+  rs.setProperty('--pill-bg', v.pillBg);
+  rs.setProperty('--pill-fg', v.pillFg);
+  rs.setProperty('--copy-hero', v.copyColor);
+  rs.setProperty('--muted-hero', v.mutedColor);
+  const hb = document.getElementById('hero-badge');
+  if (hb) { hb.style.background = v.badgeBg; hb.style.color = v.badgeFg; }
+  heroSwitcher.classList.toggle('on-dark', !v.isLight);
+  if (immediate) {
+    rs.setProperty('--tone-t', 'none');
+    requestAnimationFrame(() => rs.setProperty('--tone-t', 'color 0.35s ease, background-color 0.35s ease, border-color 0.35s ease'));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 5. Canvas Art (Exact Prakritik Flower Emblem, Sections 1-3, Labels, Caps)
+// ---------------------------------------------------------------------------
+function drawHexPath(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 6;
+    const hx = cx + r * Math.cos(a), hy = cy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+  }
+  ctx.closePath();
+}
+
+// Exact Prakritik Organic rotated green square + 10-petal gold flower emblem
+function drawBrandMarkCanvas(ctx, cx, cy, size, fillMark = '#123424', petalColor = '#e6c65a') {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.105);
+  const half = size / 2;
+  ctx.fillStyle = fillMark;
+  ctx.beginPath();
+  ctx.roundRect(-half, -half, size, size, size * 0.28);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(230,198,90,0.45)';
+  ctx.lineWidth = Math.max(1.5, size * 0.03);
+  ctx.stroke();
+
+  ctx.fillStyle = petalColor;
+  const pr = size * 0.19;
+  for (let i = 0; i < 10; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI * 2 * i) / 10);
+    ctx.beginPath();
+    ctx.ellipse(0, -size * 0.21, size * 0.068, pr, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = fillMark;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = petalColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.068, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDiscountBadge(ctx, cx, cy, r, bg, fg, text, sub) {
+  ctx.save();
+  ctx.beginPath();
+  const total = 44;
+  for (let i = 0; i < total; i++) {
+    const a = (i / total) * Math.PI * 2 - Math.PI / 2;
+    const rad = i % 2 === 0 ? r : r * 0.87;
+    const x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 ${(r * 0.44).toFixed(1)}px "Playfair Display", Georgia, serif`;
+  ctx.fillText(text, cx, cy - r * 0.08);
+  ctx.font = `700 ${(r * 0.22).toFixed(1)}px "Noto Sans Bengali", sans-serif`;
+  ctx.fillText(sub, cx, cy + r * 0.28);
+  ctx.restore();
+}
+
+function drawSerifOutline(ctx, text, x, capCenterY, cap, strokeColor, lineWidth) {
+  const fSize = (cap / capRatio) * S;
+  ctx.save();
+  ctx.font = `800 ${fSize.toFixed(1)}px "Playfair Display", Georgia, serif`;
+  ctx.lineWidth = lineWidth;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = strokeColor;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const asc = ctx.measureText('H').actualBoundingBoxAscent || cap * S;
+  ctx.strokeText(text, px(x), py(capCenterY) + asc * 0.5);
+  ctx.restore();
+}
+
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return c;
+}
+
+function drawHeroLayers(v, dpr) {
+  const cw = Math.round(vw * dpr), ch = Math.round(vh * dpr);
+  const staticC = makeCanvas(cw, ch);
+  const sctx = staticC.getContext('2d');
+  sctx.scale(dpr, dpr);
+
+  sctx.fillStyle = v.heroBg;
+  sctx.fillRect(0, 0, vw, vh);
+
+  // Subtle organic botanical radial backdrop matching live site
+  const gx = isMobile ? px(195) : px(720);
+  const gy = isMobile ? py(346) : py(430);
+  const glow = sctx.createRadialGradient(gx, gy, 10, gx, gy, (isMobile ? 290 : 580) * S);
+  if (v.isLight) {
+    glow.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+    glow.addColorStop(0.55, 'rgba(230, 198, 90, 0.14)');
+    glow.addColorStop(1, 'rgba(251, 247, 238, 0)');
+  } else {
+    glow.addColorStop(0, 'rgba(201, 162, 39, 0.18)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  }
+  sctx.fillStyle = glow;
+  sctx.fillRect(0, 0, vw, vh);
+
+  // Subtle delicate honeycomb grid texture
+  sctx.save();
+  sctx.strokeStyle = v.isLight ? 'rgba(18, 52, 36, 0.055)' : 'rgba(230, 198, 90, 0.048)';
+  sctx.lineWidth = 1;
+  const hr = (isMobile ? 38 : 56) * S;
+  const dx = hr * Math.sqrt(3), dy = hr * 1.5;
+  for (let row = -1; row < Math.ceil(vh / dy) + 2; row++) {
+    for (let col = -1; col < Math.ceil(vw / dx) + 2; col++) {
+      drawHexPath(sctx, col * dx + (row % 2 ? dx / 2 : 0), row * dy, hr - 2 * S);
+      sctx.stroke();
+    }
+  }
+  sctx.restore();
+
+  // Copy & badge are now rendered as crisp native HTML DOM (zero pixelation!)
+
+  // Word mask: OPAQUE BLACK background + anti-aliased white text!
+  // (Sampling .r on a transparent canvas loses alpha AA and produces jagged 1-bit pixels!)
+  const wordC = makeCanvas(cw, ch);
+  const wctx = wordC.getContext('2d');
+  wctx.scale(dpr, dpr);
+  wctx.fillStyle = '#000000';
+  wctx.fillRect(0, 0, vw, vh);
+  const targetW = (isMobile ? 350 : 1190) * S;
+  const maxCap = (isMobile ? 120 : 310) * S;
+  const targetCenterY = isMobile ? py(346) : py(430);
+
+  wctx.font = '800 100px "Playfair Display", Georgia, serif';
+  const rawW = Math.max(1, wctx.measureText(v.word).width);
+  const fitted = Math.min((targetW / rawW) * 100, maxCap / capRatio);
+  wctx.font = `800 ${fitted.toFixed(1)}px "Playfair Display", Georgia, serif`;
+  const asc = wctx.measureText('H').actualBoundingBoxAscent || fitted * capRatio;
+  const baselineY = targetCenterY + asc * 0.5;
+  wctx.fillStyle = '#ffffff';
+  wctx.textAlign = 'center';
+  wctx.textBaseline = 'alphabetic';
+  wctx.fillText(v.word, isMobile ? px(195) : px(720), baselineY);
+
+  const overC = makeCanvas(4, 4);
+
+  return { staticC, wordC, overC, wordBaselineUv: 1 - baselineY / vh, wordCapHeightUv: asc / vh };
+}
+
+function drawSection1(dpr) {
+  const c = makeCanvas(Math.round(vw * dpr), Math.round(vh * dpr));
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const bg = ctx.createLinearGradient(0, 0, vw, vh);
+  bg.addColorStop(0, '#0b2317');
+  bg.addColorStop(0.55, '#123424');
+  bg.addColorStop(1, '#0b2317');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, vw, vh);
+
+  const glow = ctx.createRadialGradient(px(isMobile ? 195 : 720), py(isMobile ? 350 : 450), 20, px(isMobile ? 195 : 720), py(isMobile ? 350 : 450), (isMobile ? 280 : 540) * S);
+  glow.addColorStop(0, 'rgba(201,162,39,0.18)');
+  glow.addColorStop(1, 'rgba(11,35,23,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, vw, vh);
+
+  // Outline serif headline is rendered as crisp HTML DOM above the 3D bottle.
+  return c;
+}
+
+function drawHoneyCard(ctx, v, x, y, w, h, radius) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.clip();
+
+  const bg = ctx.createLinearGradient(x, y, x + w, y + h);
+  bg.addColorStop(0, '#0b2317');
+  bg.addColorStop(0.55, v.colorBar[0]);
+  bg.addColorStop(1, '#0b2317');
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, w, h);
+
+  const rad = ctx.createRadialGradient(x + w * 0.58, y + h * 0.40, w * 0.04, x + w * 0.58, y + h * 0.40, w * 0.62);
+  rad.addColorStop(0, v.colorBar[2]);
+  rad.addColorStop(0.45, v.colorBar[1]);
+  rad.addColorStop(1, 'rgba(11,35,23,0.12)');
+  ctx.globalAlpha = 0.88;
+  ctx.fillStyle = rad;
+  ctx.fillRect(x, y, w, h);
+  ctx.globalAlpha = 1;
+
+  const cellR = Math.min(w, h) * 0.095;
+  const cdx = cellR * Math.sqrt(3), cdy = cellR * 1.5;
+  for (let row = -1; row < Math.ceil(h / cdy) + 2; row++) {
+    for (let col = -1; col < Math.ceil(w / cdx) + 2; col++) {
+      const cx = x + col * cdx + (row % 2 ? cdx / 2 : 0) + w * 0.02;
+      const cy = y + row * cdy + h * 0.04;
+      const dist = Math.hypot(cx - (x + w * 0.58), cy - (y + h * 0.38)) / (w * 0.62);
+      const glowAmt = Math.max(0.14, 1 - dist);
+      drawHexPath(ctx, cx, cy, cellR * 0.96);
+      ctx.fillStyle = `rgba(255, 232, 162, ${(0.18 + glowAmt * 0.32).toFixed(3)})`;
+      ctx.fill();
+      drawHexPath(ctx, cx, cy, cellR * 0.80);
+      const cg = ctx.createRadialGradient(cx - cellR * 0.22, cy - cellR * 0.24, cellR * 0.05, cx, cy, cellR * 0.86);
+      cg.addColorStop(0, glowAmt > 0.48 ? 'rgba(255,248,214,0.92)' : v.colorBar[2]);
+      cg.addColorStop(0.55, v.colorBar[1]);
+      cg.addColorStop(1, v.colorBar[0]);
+      ctx.fillStyle = cg;
+      ctx.globalAlpha = 0.72 + glowAmt * 0.25;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.save();
+      drawHexPath(ctx, cx, cy, cellR * 0.72);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.ellipse(cx - cellR * 0.22, cy - cellR * 0.34, cellR * 0.44, cellR * 0.19, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,242,${(0.14 + glowAmt * 0.28).toFixed(3)})`;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const scrim = ctx.createLinearGradient(x, y + h * 0.36, x, y + h);
+  scrim.addColorStop(0, 'rgba(11,35,23,0)');
+  scrim.addColorStop(0.55, 'rgba(11,35,23,0.78)');
+  scrim.addColorStop(1, 'rgba(11,35,23,0.95)');
+  ctx.fillStyle = scrim;
+  ctx.fillRect(x, y, w, h);
+
+  ctx.beginPath();
+  ctx.roundRect(x + 1, y + 1, w - 2, h - 2, Math.max(0, radius - 1));
+  ctx.strokeStyle = 'rgba(230,198,90,0.42)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const pad = Math.round(Math.min(w, h) * 0.068);
+  // Top-right badge
+  const badgeW = Math.max(132, w * 0.36), badgeH = Math.max(26, h * 0.072);
+  ctx.fillStyle = 'rgba(11, 35, 23, 0.78)';
+  ctx.beginPath();
+  ctx.roundRect(x + w - pad - badgeW, y + pad * 0.85, badgeW, badgeH, 99);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(230,198,90,0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = '#e6c65a';
+  ctx.font = `700 ${Math.max(10, Math.min(w, h) * 0.025).toFixed(1)}px "Hind Siliguri", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(`মধু ${v.index} / 05  ·  ${v.badge}`, x + w - pad - badgeW / 2, y + pad * 0.85 + badgeH / 2);
+
+  // Bottom typography
+  const barW = w - pad * 2, barH = Math.max(5, Math.round(h * 0.015));
+  const barY = y + h - pad - barH;
+  const metaY = barY - Math.max(12, h * 0.032);
+  const priceY = metaY - Math.max(24, h * 0.065);
+  const bnY = priceY - Math.max(26, h * 0.072);
+
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = isMobile ? 'left' : 'right';
+  const textX = isMobile ? x + pad : x + w - pad;
+
+  ctx.fillStyle = '#fbf7ee';
+  ctx.font = `400 ${Math.max(23, Math.min(w * 0.068, h * 0.086)).toFixed(1)}px "Tiro Bangla", Georgia, serif`;
+  ctx.fillText(v.bnName, textX, bnY);
+
+  const defSz = v.sizes[v.defaultSizeIdx];
+  ctx.fillStyle = '#e6c65a';
+  ctx.font = `italic 600 ${Math.max(13, Math.min(w * 0.032, h * 0.044)).toFixed(1)}px "Playfair Display", Georgia, serif`;
+  ctx.fillText(`${v.enName}  ·  ৳${defSz.price} (${defSz.label})`, textX, priceY);
+
+  ctx.fillStyle = 'rgba(251,247,238,0.18)';
+  ctx.beginPath(); ctx.roundRect(x + pad, barY, barW, barH, 99); ctx.fill();
+  const barGrad = ctx.createLinearGradient(x + pad, barY, x + pad + barW, barY);
+  barGrad.addColorStop(0, v.colorBar[0]); barGrad.addColorStop(0.55, v.colorBar[1]); barGrad.addColorStop(1, v.colorBar[2]);
+  ctx.fillStyle = barGrad;
+  ctx.beginPath(); ctx.roundRect(x + pad, barY, barW * v.viscosity, barH, 99); ctx.fill();
+
+  ctx.font = `600 ${Math.max(9.5, Math.min(w, h) * 0.022).toFixed(1)}px "Hind Siliguri", sans-serif`;
+  ctx.fillStyle = 'rgba(251,247,238,0.78)';
+  ctx.textAlign = 'left';
+  ctx.fillText(v.bottleTag, x + pad, metaY);
+  ctx.textAlign = 'right';
+  ctx.fillText('ঘনত্ব / DENSITY', x + w - pad, metaY);
+
+  ctx.restore();
+}
+
+function drawSection2(dpr, v) {
+  const c = makeCanvas(Math.round(vw * dpr), Math.round(vh * dpr));
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const bg = ctx.createLinearGradient(0, 0, vw, vh);
+  bg.addColorStop(0, '#0b2317');
+  bg.addColorStop(1, '#163f2a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, vw, vh);
+
+  if (!isMobile) {
+    const lw = Math.max(1.2, 1.6 * S);
+    drawSerifOutline(ctx, 'FIVE', 56, 224, 114, '#fbf7ee', lw);
+    drawSerifOutline(ctx, 'PURE', 56, 366, 114, '#fbf7ee', lw);
+    drawSerifOutline(ctx, 'JARS.', 56, 508, 114, '#fbf7ee', lw);
+    drawHoneyCard(ctx, v, px(836), py(184), 548 * S, 512 * S, 32 * S);
+  } else {
+    const lw = Math.max(1.1, 1.25 * S);
+    drawSerifOutline(ctx, 'FIVE', 20, 78, 36, '#fbf7ee', lw);
+    drawSerifOutline(ctx, 'PURE', 20, 120, 36, '#fbf7ee', lw);
+    drawSerifOutline(ctx, 'JARS.', 20, 162, 36, '#fbf7ee', lw);
+    drawHoneyCard(ctx, v, px(20), py(454), 350 * S, 294 * S, 24 * S);
+  }
+  return c;
+}
+
+function drawSection3(dpr) {
+  const c = makeCanvas(Math.round(vw * dpr), Math.round(vh * dpr));
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const bg = ctx.createLinearGradient(0, 0, vw, vh);
+  bg.addColorStop(0, '#0b2317');
+  bg.addColorStop(0.65, '#123424');
+  bg.addColorStop(1, '#1d5333');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, vw, vh);
+
+  const features = [
+    ['১০০% খাঁটি', 'কোনো চিনি বা ভেজাল নেই — সরাসরি মৌচাক।'],
+    ['রাজশাহী অরিজিন', 'খাঁটি ফুলের মৌসুমে সংগৃহীত ছোট ব্যাচ।'],
+    ['দ্রুত অর্ডার', 'WhatsApp-এ সরাসরি কথা বলে অর্ডার করুন।'],
+  ];
+
+  // Outline serif headline is rendered as crisp HTML DOM above the 3D bottle.
+  return c;
+}
+
+// High-res label bearing the REAL Prakritik Organic logo + Bengali & English name!
+function makeLabelTextures(v) {
+  const w = 2048, h = 768;
+  const colC = makeCanvas(w, h);
+  const ctx = colC.getContext('2d');
+  const roughC = makeCanvas(w, h);
+  const rctx = roughC.getContext('2d');
+  const metalC = makeCanvas(w, h);
+  const mctx = metalC.getContext('2d');
+  const bumpC = makeCanvas(w, h);
+  const bctx = bumpC.getContext('2d');
+
+  // Base matte cotton paper
+  ctx.fillStyle = v.labelBg;
+  ctx.fillRect(0, 0, w, h);
+  rctx.fillStyle = '#d8d8d8'; // ~0.85 matte cotton paper
+  rctx.fillRect(0, 0, w, h);
+  mctx.fillStyle = '#000000'; // non-metallic paper
+  mctx.fillRect(0, 0, w, h);
+  bctx.fillStyle = '#808080';
+  bctx.fillRect(0, 0, w, h);
+
+  // Authentic cotton paper tooth / laid fibers (color + bump!)
+  let seed = v.id.charCodeAt(0) * 613;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 6500; i++) {
+    const sx = rand() * w, sy = rand() * h, lw = 1.5 + rand() * 3.5;
+    const tone = rand() > 0.5 ? 1 : -1;
+    ctx.fillStyle = v.isLight
+      ? (tone > 0 ? 'rgba(255,255,248,0.14)' : 'rgba(18,52,36,0.032)')
+      : (tone > 0 ? 'rgba(251,247,238,0.035)' : 'rgba(0,0,0,0.08)');
+    ctx.fillRect(sx, sy, lw, 1.2);
+    bctx.fillStyle = tone > 0 ? 'rgba(215,215,215,0.28)' : 'rgba(55,55,55,0.28)';
+    bctx.fillRect(sx, sy, lw, 1.4);
+  }
+  // Subtle edge vignette AO so paper feels printed & wrapped tightly
+  const edgeAO = ctx.createLinearGradient(0, 0, w, 0);
+  edgeAO.addColorStop(0, 'rgba(0,0,0,0.22)');
+  edgeAO.addColorStop(0.05, 'rgba(0,0,0,0)');
+  edgeAO.addColorStop(0.95, 'rgba(0,0,0,0)');
+  edgeAO.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = edgeAO;
+  ctx.fillRect(0, 0, w, h);
+
+  // Hot-stamped metallic gold foil double border (color + roughness + metalness + debossed bump!)
+  const strokeFoil = (c, x, y, ww, hh, lw) => {
+    c.strokeRect(x, y, ww, hh);
+  };
+  ctx.strokeStyle = v.labelBorder; ctx.lineWidth = 10; strokeFoil(ctx, 32, 32, w - 64, h - 64);
+  ctx.lineWidth = 3; strokeFoil(ctx, 52, 52, w - 104, h - 104);
+  rctx.strokeStyle = '#363636'; rctx.lineWidth = 12; strokeFoil(rctx, 32, 32, w - 64, h - 64);
+  mctx.strokeStyle = '#e8e8e8'; mctx.lineWidth = 12; strokeFoil(mctx, 32, 32, w - 64, h - 64);
+  mctx.lineWidth = 4; strokeFoil(mctx, 52, 52, w - 104, h - 104);
+  bctx.strokeStyle = '#d4d4d4'; bctx.lineWidth = 10; strokeFoil(bctx, 32, 32, w - 64, h - 64);
+
+  // Left side panel — Origin & Purity (centered at x=280)
+  const defSz = v.sizes[v.defaultSizeIdx];
+  ctx.textAlign = 'center';
+  ctx.fillStyle = v.labelSub;
+  ctx.font = '600 30px "Hind Siliguri", sans-serif';
+  ctx.fillText('১০০% খাঁটি', 280, 276);
+  ctx.fillText('চিনিমুক্ত', 280, 328);
+  ctx.fillText('প্রাকৃতিক', 280, 380);
+  ctx.fillStyle = v.labelInk;
+  ctx.font = 'italic 700 40px "Playfair Display", Georgia, serif';
+  ctx.fillText(`৳ ${defSz.price}`, 280, 472);
+  ctx.font = '600 28px "Hind Siliguri", sans-serif';
+  ctx.fillText(defSz.label, 280, 528);
+
+  // Right side panel — Tasting Notes & Harvest Origin (faces camera cleanly at Section 2 / 296°!)
+  ctx.fillStyle = v.labelBorder;
+  ctx.font = '700 28px "Playfair Display", Georgia, serif';
+  ctx.fillText('TASTING NOTES', w - 280, 266);
+  ctx.fillStyle = v.labelInk;
+  ctx.font = 'italic 500 36px "Playfair Display", Georgia, serif';
+  v.notes.split(' · ').forEach((n, ni) => ctx.fillText(n, w - 280, 342 + ni * 58));
+  ctx.fillStyle = v.labelSub;
+  ctx.font = '600 25px "Hind Siliguri", sans-serif';
+  ctx.fillText('রাজশাহী, বাংলাদেশ', w - 280, 548);
+  ctx.fillText('Cold-Strained Raw Honey', w - 280, 588);
+
+  // Hairline foil dividers
+  ctx.fillStyle = v.labelBorder; ctx.globalAlpha = 0.72;
+  ctx.fillRect(540, 114, 2.5, h - 228);
+  ctx.fillRect(w - 542, 114, 2.5, h - 228);
+  ctx.globalAlpha = 1;
+  mctx.fillStyle = '#cfcfcf';
+  mctx.fillRect(540, 114, 3, h - 228);
+  mctx.fillRect(w - 542, 114, 3, h - 228);
+
+  // Center Prakritik Organic Flower Mark (real foil shimmer!)
+  const ecx = w / 2;
+  drawBrandMarkCanvas(ctx, ecx, 152, 114, v.isLight ? '#123424' : '#1d5333', '#e6c65a');
+  mctx.fillStyle = '#e0e0e0';
+  mctx.beginPath(); mctx.arc(ecx, 152, 40, 0, Math.PI * 2); mctx.fill();
+
+  ctx.fillStyle = v.labelInk;
+  ctx.font = '400 54px "Tiro Bangla", Georgia, serif';
+  ctx.fillText('প্রাকৃতিক · Prakritik Organic', ecx, 278);
+
+  // Foil-stamped giant variety name
+  const wSize = v.word.length > 6 ? 132 : 162;
+  ctx.font = `800 ${wSize}px "Playfair Display", Georgia, serif`;
+  ctx.fillStyle = v.labelInk;
+  ctx.fillText(v.word, ecx, 444);
+
+  rctx.fillStyle = '#383838'; rctx.textAlign = 'center';
+  rctx.font = `800 ${wSize}px "Playfair Display", Georgia, serif`;
+  rctx.fillText(v.word, ecx, 444);
+  if (!v.isLight) {
+    mctx.fillStyle = '#e8e8e8'; mctx.textAlign = 'center';
+    mctx.font = `800 ${wSize}px "Playfair Display", Georgia, serif`;
+    mctx.fillText(v.word, ecx, 444);
+  }
+  bctx.fillStyle = '#585858'; bctx.textAlign = 'center';
+  bctx.font = `800 ${wSize}px "Playfair Display", Georgia, serif`;
+  bctx.fillText(v.word, ecx, 444);
+
+  ctx.fillStyle = v.labelSub;
+  ctx.font = '400 68px "Tiro Bangla", Georgia, serif';
+  ctx.fillText(v.bnName, ecx, 550);
+
+  ctx.fillStyle = v.labelBorder;
+  ctx.fillRect(ecx - 260, 588, 520, 3);
+  ctx.fillStyle = v.labelInk;
+  ctx.font = '600 32px "Hind Siliguri", sans-serif';
+  ctx.fillText('খাঁটি খাবার, সুস্থ জীবন · Raw & Pure', ecx, 650);
+
+  const mk = (canvas, srgb = false) => {
+    const t = new THREE.CanvasTexture(canvas);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = 16;
+    return t;
+  };
+  return {
+    map: mk(colC, true),
+    roughnessMap: mk(roughC, false),
+    metalnessMap: mk(metalC, false),
+    bumpMap: mk(bumpC, false),
+  };
+}
+
+function makeLidMedallionTexture(bgHex = '#c49642', ringHex = '#123424', isDark = false) {
+  const s = 512;
+  const c = makeCanvas(s, s);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, s, s);
+
+  for (let r = 24; r < s * 0.49; r += 4) {
+    ctx.beginPath(); ctx.arc(s / 2, s / 2, r, 0, Math.PI * 2);
+    ctx.strokeStyle = isDark ? 'rgba(230,198,90,0.08)' : 'rgba(18,52,36,0.08)';
+    ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.strokeStyle = ringHex;
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(s / 2, s / 2, s * 0.42, 0, Math.PI * 2); ctx.stroke();
+
+  drawBrandMarkCanvas(ctx, s / 2, s / 2 - 26, 134, isDark ? '#1d5333' : '#123424', '#e6c65a');
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = isDark ? '#e6c65a' : '#123424';
+  ctx.font = '400 38px "Tiro Bangla", Georgia, serif';
+  ctx.fillText('প্রাকৃতিক', s / 2, s / 2 + 106);
+  ctx.font = '700 20px "Playfair Display", Georgia, serif';
+  ctx.fillText('PRAKRITIK ORGANIC', s / 2, s / 2 + 140);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function makeShadowTexture() {
+  const c = makeCanvas(512, 256);
+  const ctx = c.getContext('2d');
+  ctx.save(); ctx.translate(256, 128); ctx.scale(1, 0.5);
+  const g = ctx.createRadialGradient(0, 0, 12, 0, 0, 240);
+  g.addColorStop(0, 'rgba(11,35,23,0.75)');
+  g.addColorStop(0.55, 'rgba(11,35,23,0.26)');
+  g.addColorStop(1, 'rgba(11,35,23,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 240, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  return new THREE.CanvasTexture(c);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Five DISTINCT Sculptural 3D Glass Bottles/Jars!
+// ---------------------------------------------------------------------------
+function smoothProfile(ctrl, step = 2, sigma = 7, windowPx = 22) {
+  const uMax = ctrl[ctrl.length - 1][0];
+  const samples = [];
+  for (let u = 0; u <= uMax; u += step) {
+    let r = ctrl[0][1];
+    for (let i = 1; i < ctrl.length; i++) {
+      if (u <= ctrl[i][0]) {
+        const [u0, r0] = ctrl[i - 1], [u1, r1] = ctrl[i];
+        r = r0 + (r1 - r0) * ((u - u0) / Math.max(0.0001, u1 - u0));
+        break;
+      }
+    }
+    samples.push([u, r]);
+  }
+  return samples.map(([u, r], idx) => {
+    if (u < 16 || u > uMax - 42) return [u, r];
+    let sum = 0, wsum = 0;
+    const steps = Math.ceil(windowPx / step);
+    for (let k = -steps; k <= steps; k++) {
+      const j = Math.max(0, Math.min(samples.length - 1, idx + k));
+      const d = (j - idx) * step;
+      const w = Math.exp(-(d * d) / (2 * sigma * sigma));
+      sum += samples[j][1] * w; wsum += w;
+    }
+    return [u, sum / wsum];
+  });
+}
+
+function makeDeformedLathe(profileSamples, radialSegs, radiusModFn) {
+  const hSegs = profileSamples.length - 1;
+  const pos = [], uvs = [], idx = [];
+  for (let iy = 0; iy <= hSegs; iy++) {
+    const [u, r] = profileSamples[iy];
+    const v = iy / hSegs;
+    for (let ix = 0; ix <= radialSegs; ix++) {
+      const th = (ix / radialSegs) * Math.PI * 2;
+      const rr = Math.max(0.2, radiusModFn ? radiusModFn(r, u, th) : r);
+      pos.push(Math.sin(th) * rr, u, Math.cos(th) * rr);
+      uvs.push(ix / radialSegs, v);
+    }
+  }
+  const stride = radialSegs + 1;
+  for (let iy = 0; iy < hSegs; iy++) {
+    for (let ix = 0; ix < radialSegs; ix++) {
+      const a = iy * stride + ix, b = a + 1, c = a + stride, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildKnurledLid(u0, u1, rBase, ridges, mat, medTex, rimTrimMat) {
+  const g = new THREE.Group();
+  const radSegs = 256, hSegs = 28;
+  const samples = [];
+  for (let i = 0; i <= hSegs; i++) {
+    const f = i / hSegs;
+    const u = u0 + f * (u1 - u0);
+    let r = rBase;
+    if (f < 0.10) {
+      // Rolled lower metal crimp bead that hugs the glass neck tightly!
+      const b = f / 0.10;
+      r = rBase * (0.955 + 0.055 * Math.sin(b * Math.PI * 0.72));
+    } else if (f > 0.84 && f <= 0.95) {
+      // Crisp rolled upper crimp shoulder
+      const e = (f - 0.84) / 0.11;
+      r = rBase * (1.0 - 0.09 * e * e);
+    } else if (f > 0.95) {
+      // Slight recessed top edge
+      const e = (f - 0.95) / 0.05;
+      r = rBase * (0.91 - 0.14 * e);
+    }
+    samples.push([u, r]);
+  }
+  const geo = makeDeformedLathe(samples, radSegs, (r, u, th) => {
+    const f = (u - u0) / (u1 - u0);
+    const env = f > 0.12 && f < 0.82 ? Math.min(1, Math.sin(((f - 0.12) / 0.70) * Math.PI) * 4.0) : 0;
+    return r + ridges.amp * env * Math.sin(th * ridges.count);
+  });
+  const cap = new THREE.Mesh(geo, mat);
+  cap.renderOrder = 6;
+  g.add(cap);
+
+  // Flush rolled metallic accent trim right on the lower cap skirt (NEVER floating!)
+  if (rimTrimMat) {
+    const skirtTrim = new THREE.Mesh(new THREE.TorusGeometry(rBase * 0.992, 2.3, 14, 128), rimTrimMat);
+    skirtTrim.rotation.x = Math.PI / 2;
+    skirtTrim.position.y = u0 + (u1 - u0) * 0.09;
+    skirtTrim.renderOrder = 7;
+    g.add(skirtTrim);
+  }
+
+  // Recessed embossed top medallion disc
+  const med = new THREE.Mesh(
+    new THREE.CircleGeometry(rBase * 0.83, 128),
+    new THREE.MeshStandardMaterial({ map: medTex, metalness: 0.55, roughness: 0.30, envMapIntensity: 1.3 }),
+  );
+  med.rotation.x = -Math.PI / 2;
+  med.position.y = u1 - 2.2;
+  med.renderOrder = 7;
+  g.add(med);
+
+  // Raised outer metallic rim bevel framing the medallion
+  const topRim = new THREE.Mesh(new THREE.TorusGeometry(rBase * 0.84, 3.0, 14, 128), mat);
+  topRim.rotation.x = Math.PI / 2;
+  topRim.position.y = u1 - 1.5;
+  topRim.renderOrder = 7;
+  g.add(topRim);
+  return g;
+}
+
+// Sculpted helical molded glass screw threads peeking cleanly beneath caps
+function buildGlassThreads(uStart, neckR, turns = 2.0, pitch = 9.5) {
+  const pts = [];
+  for (let i = 0; i <= 96; i++) {
+    const f = i / 96;
+    const th = f * Math.PI * 2 * turns;
+    pts.push(new THREE.Vector3(Math.sin(th) * (neckR + 1.4), uStart + f * pitch * turns, Math.cos(th) * (neckR + 1.4)));
+  }
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, 2.3, 8, false),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.30,
+      blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: 1.6,
+    }),
+  );
+  mesh.renderOrder = 5;
+  return mesh;
+}
+
+// Conforming label geometry built directly from the jar's EXACT profile & facet/flute modulation!
+function makeConformingLabelGeo(outerSamples, uMin, uMax, arcDeg, modFn, halfH, offset = 0.85) {
+  const arcRad = THREE.MathUtils.degToRad(arcDeg);
+  const segR = 96;
+  const rows = outerSamples.filter(([u]) => u >= uMin - 4 && u <= uMax + 4);
+  if (rows.length < 2) return new THREE.PlaneGeometry(1, 1);
+  const clamped = rows.map(([u, r]) => [Math.max(uMin, Math.min(uMax, u)), r]);
+
+  const pos = [], uvs = [], idx = [];
+  for (let iy = 0; iy < clamped.length; iy++) {
+    const [u, r] = clamped[iy];
+    const vCoord = (u - uMin) / Math.max(0.001, uMax - uMin);
+    for (let ix = 0; ix <= segR; ix++) {
+      const f = ix / segR;
+      const th = -arcRad / 2 + f * arcRad;
+      const rr = (modFn ? modFn(r, u, th) : r) + offset;
+      pos.push(Math.sin(th) * rr, u - halfH, Math.cos(th) * rr);
+      uvs.push(f, vCoord);
+    }
+  }
+  const stride = segR + 1;
+  for (let iy = 0; iy < clamped.length - 1; iy++) {
+    for (let ix = 0; ix < segR; ix++) {
+      const a = iy * stride + ix, b = a + 1, c = a + stride, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Realistic tiny trapped meniscus micro-bubbles (NOT white snowballs across the center!)
+function makeMeniscusBubbles(count, fillTopU, maxRAtTop, halfH) {
+  const geo = new THREE.SphereGeometry(1, 10, 8);
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xffe8a6, roughness: 0.04, metalness: 0.25, envMapIntensity: 2.0,
+    transparent: true, opacity: 0.55, depthWrite: false,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const dummy = new THREE.Object3D();
+  let s = 4919;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let i = 0; i < count; i++) {
+    const th = rnd() * Math.PI * 2;
+    // 82% hug the top meniscus rim; 18% cling subtly along the inner shoulder curve
+    const atTop = i < count * 0.82;
+    const u = atTop ? fillTopU - 2 - rnd() * 14 : fillTopU - 18 - rnd() * 54;
+    const rr = atTop ? maxRAtTop * (0.72 + rnd() * 0.22) : maxRAtTop * (0.86 + rnd() * 0.08);
+    const bs = 0.65 + Math.pow(rnd(), 3.0) * 1.9;
+    dummy.position.set(Math.sin(th) * rr, u - halfH, Math.cos(th) * rr);
+    dummy.scale.set(bs, bs * 0.88, bs);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.renderOrder = 3;
+  return mesh;
+}
+
+function makeVesselShellAndHoney(v, outerSamples, fillTopU, wallInset, radialSegs, modFn, H, labelCfg) {
+  const halfH = H / 2;
+  const root = new THREE.Group();
+
+  const shiftedOuter = outerSamples.map(([u, r]) => [u - halfH, r]);
+  const outerGeo = makeDeformedLathe(shiftedOuter, radialSegs, modFn ? (r, u, th) => modFn(r, u + halfH, th) : null);
+
+  // Honey core profile (thick glass base slab + smooth shoulder + concave glossy meniscus)
+  const honeySamples = [[26 - halfH, 0.2]];
+  outerSamples.forEach(([u, r]) => {
+    if (u >= 26 && u <= fillTopU) honeySamples.push([u - halfH, Math.max(0.2, r - wallInset)]);
+  });
+  const topR = honeySamples[honeySamples.length - 1][1];
+  for (let i = 1; i <= 14; i++) {
+    const f = i / 14;
+    honeySamples.push([fillTopU - 12 * Math.pow(f, 0.72) - halfH, Math.max(0.2, topR * (1 - f))]);
+  }
+  const honeyGeo = makeDeformedLathe(honeySamples, radialSegs, modFn ? (r, u, th) => modFn(r, u + halfH, th) : null);
+
+  const honeyMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(v.honeyColor),
+    transmission: 0.94,
+    roughness: v.roughness,
+    metalness: 0,
+    ior: 1.49,
+    thickness: 240,
+    attenuationColor: new THREE.Color(v.attenColor),
+    attenuationDistance: v.attenDist * 104,
+    specularIntensity: 1.0,
+    envMapIntensity: 0.65,
+    emissive: new THREE.Color(v.emissive),
+    emissiveIntensity: v.emissiveIntensity * 1.15,
+  });
+
+  // Physical Beer-Lambert depth glow: blazing bright golden core, rich deep chestnut-amber rims!
+  honeyMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <common>',
+      '#include <common>\nvarying float vHoneyH;'
+    ).replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvHoneyH = clamp((position.y + ' + halfH.toFixed(1) + ') / ' + fillTopU.toFixed(1) + ', 0.0, 1.0);'
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      '#include <common>\nvarying float vHoneyH;'
+    ).replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      float ndv = clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0);
+      float coreGlow = pow(ndv, 1.85);
+      float rimDark = mix(0.28, 1.0, smoothstep(0.0, 0.55, ndv));
+      float baseCaustic = smoothstep(0.28, 0.0, vHoneyH) * 0.65;
+      float meniscusBand = smoothstep(0.88, 0.985, vHoneyH) * 0.55;
+      diffuseColor.rgb *= mix(0.58, 1.12, rimDark);
+      totalEmissiveRadiance *= (0.14 + 1.35 * coreGlow + baseCaustic + meniscusBand);`
+    );
+  };
+  const honeyMesh = new THREE.Mesh(honeyGeo, honeyMat);
+  honeyMesh.renderOrder = 2;
+  root.add(honeyMesh);
+
+  // Subtle glowing meniscus rim ring catching light right where honey meets glass!
+  const menPts = [];
+  const segM = 128;
+  for (let i = 0; i <= segM; i++) {
+    const th = (i / segM) * Math.PI * 2;
+    const rr = (modFn ? modFn(topR + wallInset, fillTopU, th) - wallInset : topR) - 1.2;
+    menPts.push(new THREE.Vector3(Math.sin(th) * rr, fillTopU - halfH - 2, Math.cos(th) * rr));
+  }
+  const menRing = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(menPts, true), 128, 2.2, 8, true),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(v.emissive).multiplyScalar(1.35), transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }),
+  );
+  menRing.renderOrder = 3;
+  root.add(menRing);
+
+  // Tiny realistic trapped meniscus bubbles
+  root.add(makeMeniscusBubbles(58, fillTopU, topR, halfH));
+
+  // Additive glass specular highlights (sharp softbox reflections wrapping every bevel!)
+  const glassShell = new THREE.Mesh(outerGeo, new THREE.MeshPhysicalMaterial({
+    color: 0x000000, roughness: 0.02, metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.015,
+    transparent: true, opacity: 1, blending: THREE.AdditiveBlending, envMapIntensity: 1.05, depthWrite: false,
+  }));
+  glassShell.renderOrder = 4;
+  root.add(glassShell);
+
+  // Grazing glass thickness rim (emerald-umber on cream, subtle champagne on dark!)
+  const rimShell = new THREE.Mesh(outerGeo, new THREE.ShaderMaterial({
+    uniforms: {
+      uAlpha: { value: v.isLight ? 0.38 : 0.20 },
+      uColor: { value: new THREE.Color(v.isLight ? 0x123424 : 0xe6c65a) },
+    },
+    transparent: true, depthWrite: false,
+    vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform float uAlpha; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.8); gl_FragColor = vec4(uColor, f * uAlpha); }`,
+  }));
+  rimShell.scale.setScalar(1.0025);
+  rimShell.renderOrder = 3;
+  root.add(rimShell);
+
+  // Inner glass base caustic ring (gives heavy thick-bottom luxury glass feel!)
+  const baseRing = new THREE.Mesh(
+    new THREE.TorusGeometry(outerSamples.find(([u]) => u >= 24)[1] - 10, 4.2, 16, 96),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(v.emissive), transparent: true, opacity: 0.22,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }),
+  );
+  baseRing.rotation.x = Math.PI / 2;
+  baseRing.position.y = 18 - halfH;
+  baseRing.renderOrder = 5;
+  root.add(baseRing);
+
+  // CONFORMING wraparound foil label (ZERO gap on hexagonal / fluted bottles!)
+  const tex = makeLabelTextures(v);
+  const labelGeo = makeConformingLabelGeo(
+    outerSamples,
+    labelCfg.uCenter - labelCfg.h / 2,
+    labelCfg.uCenter + labelCfg.h / 2,
+    labelCfg.arcDeg || 194,
+    modFn,
+    halfH,
+    0.9,
+  );
+  const labelMesh = new THREE.Mesh(labelGeo, new THREE.MeshStandardMaterial({
+    map: tex.map,
+    roughnessMap: tex.roughnessMap,
+    metalnessMap: tex.metalnessMap,
+    bumpMap: tex.bumpMap,
+    bumpScale: 0.55,
+    roughness: 0.85,
+    metalness: 0.92,
+    envMapIntensity: 1.05,
+  }));
+  labelMesh.renderOrder = 6;
+  root.add(labelMesh);
+
+  return { root, halfH };
+}
+
+function buildAllFiveBottles() {
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.90, roughness: 0.24, envMapIntensity: 1.55 });
+  const forestCapMat = new THREE.MeshStandardMaterial({ color: 0x16442c, metalness: 0.62, roughness: 0.28, envMapIntensity: 1.35 });
+  const blackCapMat = new THREE.MeshStandardMaterial({ color: 0x171b19, metalness: 0.68, roughness: 0.30, envMapIntensity: 1.35 });
+  const corkMat = new THREE.MeshStandardMaterial({ color: 0xb78e59, roughness: 0.94, metalness: 0 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x9b6b38, roughness: 0.52, metalness: 0.08, envMapIntensity: 0.85 });
+  const twineMat = new THREE.MeshStandardMaterial({ color: 0x9f7b4b, roughness: 0.92, metalness: 0 });
+
+  const goldMed = makeLidMedallionTexture('#c9a227', '#123424', false);
+  const forestMed = makeLidMedallionTexture('#123424', '#e6c65a', true);
+  const blackMed = makeLidMedallionTexture('#151a18', '#c9a227', true);
+
+  const built = [];
+
+  // 1. SONALI — Classic Wide Cylindrical Twist Jar (Gold Knurled Lid + Molded Glass Threads)
+  {
+    const H = 440;
+    const prof = smoothProfile([[0,0.2],[3,54],[8,96],[16,118],[28,125],[46,126],[258,126],[284,122],[312,112],[340,98],[364,90],[380,89],[390,92],[398,89]]);
+    const { root, halfH } = makeVesselShellAndHoney(VARIETIES[0], prof, 326, 6.5, 128, null, H, { h: 152, uCenter: 146, arcDeg: 194 });
+    const threads = buildGlassThreads(362 - halfH, 89, 1.8, 8); root.add(threads);
+    const lid = buildKnurledLid(380, 440, 94.5, { amp: 1.4, count: 80 }, goldMat, goldMed, goldMat);
+    lid.position.y = -halfH; root.add(lid);
+    const pts = []; for (let i = 0; i <= 100; i++) { const f = i/100, th = f*Math.PI*4; pts.push(new THREE.Vector3(Math.sin(th)*91.2, 366+f*8-halfH, Math.cos(th)*91.2)); }
+    const tw = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 100, 2.2, 8, false), twineMat); tw.renderOrder = 6; root.add(tw);
+    built.push({ root, H, R: 126 });
+  }
+
+  // 2. LITCHI — Hexagonal Faceted Glass Jar (Conforming Hex Label + Flush Forest-Green Lid!)
+  {
+    const H = 432;
+    const prof = smoothProfile([[0,0.2],[3,52],[8,94],[18,118],[34,124],[256,124],[280,118],[306,104],[334,90],[360,86],[380,86]]);
+    const hexMod = (r, u, th) => {
+      const bodyFade = u > 34 && u < 268 ? Math.min(1, Math.sin(((u - 30) / 242) * Math.PI) * 3.0) : 0;
+      const sector = ((th % (Math.PI / 3)) + Math.PI / 3) % (Math.PI / 3) - Math.PI / 6;
+      const hexR = r * (0.94 / Math.cos(sector * 0.84));
+      return r + (hexR - r) * bodyFade * 0.92;
+    };
+    const { root, halfH } = makeVesselShellAndHoney(VARIETIES[1], prof, 318, 7.0, 144, hexMod, H, { h: 146, uCenter: 144, arcDeg: 186 });
+    const threads = buildGlassThreads(356 - halfH, 86, 1.8, 8); root.add(threads);
+    const lid = buildKnurledLid(374, 432, 90.5, { amp: 0.95, count: 72 }, forestCapMat, forestMed, goldMat);
+    lid.position.y = -halfH; root.add(lid);
+    built.push({ root, H, R: 124 });
+  }
+
+  // 3. MIXED — Tall Slender Apothecary Bottle (Cork Stopper + Flush Wax Collar & Twine)
+  {
+    const H = 520;
+    const prof = smoothProfile([[0,0.2],[3,42],[8,74],[16,90],[28,95],[270,95],[298,92],[330,82],[364,66],[394,50],[418,43],[448,43],[456,49],[468,49],[472,44]]);
+    const { root, halfH } = makeVesselShellAndHoney(VARIETIES[2], prof, 378, 5.5, 128, null, H, { h: 168, uCenter: 158, arcDeg: 196 });
+    const cork = new THREE.Mesh(new THREE.CylinderGeometry(40, 35, 62, 72), corkMat);
+    cork.position.y = 486 - halfH; cork.renderOrder = 6; root.add(cork);
+    const corkTop = new THREE.Mesh(new THREE.CylinderGeometry(44.5, 44.5, 15, 72), corkMat);
+    corkTop.position.y = 514 - halfH; corkTop.renderOrder = 6; root.add(corkTop);
+    const waxNeck = new THREE.Mesh(new THREE.CylinderGeometry(50.5, 48.0, 34, 72), forestCapMat);
+    waxNeck.position.y = 456 - halfH; waxNeck.renderOrder = 7; root.add(waxNeck);
+    const pts = []; for (let i = 0; i <= 100; i++) { const f = i/100, th = f*Math.PI*6; pts.push(new THREE.Vector3(Math.sin(th)*44.5, 416+f*18-halfH, Math.cos(th)*44.5)); }
+    const tw = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 100, 2.2, 8, false), twineMat); tw.renderOrder = 7; root.add(tw);
+    built.push({ root, H, R: 96 });
+  }
+
+  // 4. KALOJIRA — Broad Squat Reserve Jar (Matte Black Knurled Lid + Flush Gold Skirt Trim)
+  {
+    const H = 386;
+    const prof = smoothProfile([[0,0.2],[3,68],[8,112],[18,134],[32,142],[214,142],[242,136],[274,122],[300,106],[320,98],[336,98]]);
+    const { root, halfH } = makeVesselShellAndHoney(VARIETIES[3], prof, 286, 7.5, 128, null, H, { h: 134, uCenter: 130, arcDeg: 192 });
+    const threads = buildGlassThreads(314 - halfH, 98, 1.6, 8); root.add(threads);
+    const lid = buildKnurledLid(330, 386, 102.5, { amp: 1.5, count: 88 }, blackCapMat, blackMed, goldMat);
+    lid.position.y = -halfH; root.add(lid);
+    built.push({ root, H, R: 142 });
+  }
+
+  // 5. SORISHA — Vertical-Fluted Glass Decanter (Conforming Fluted Label + Turned Wood Cap)
+  {
+    const H = 476;
+    const prof = smoothProfile([[0,0.2],[3,46],[8,84],[16,102],[28,108],[242,108],[268,102],[302,88],[336,68],[364,54],[396,52],[408,56],[414,52]]);
+    const fluteMod = (r, u, th) => {
+      const env = u > 34 && u < 244 ? Math.min(1, Math.sin(((u - 30) / 218) * Math.PI) * 3.0) : 0;
+      return r + 3.8 * env * Math.sin(th * 18);
+    };
+    const { root, halfH } = makeVesselShellAndHoney(VARIETIES[4], prof, 344, 6.0, 144, fluteMod, H, { h: 140, uCenter: 140, arcDeg: 190 });
+    const woodPts = [[0,54],[6,57.5],[32,57.5],[46,53.5],[56,42],[62,24],[64,0.2]].map(([u,r]) => new THREE.Vector2(r, 412 + u - halfH));
+    const woodCap = new THREE.Mesh(new THREE.LatheGeometry(woodPts, 96), woodMat);
+    woodCap.renderOrder = 6; root.add(woodCap);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(55.5, 55.5, 18, 96), goldMat);
+    collar.position.y = 403 - halfH; collar.renderOrder = 7; root.add(collar);
+    built.push({ root, H, R: 108 });
+  }
+
+  return built;
+}
+
+function makeHexPrismGeometry(radius, depth) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i;
+    if (i === 0) s.moveTo(Math.cos(a) * radius, Math.sin(a) * radius);
+    else s.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+  }
+  s.closePath();
+  return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: radius * 0.12, bevelSize: radius * 0.08, bevelSegments: 3 });
+}
+function makeHoneycombCluster(scale, waxMat, poolMat) {
+  const g = new THREE.Group();
+  const r = 17 * scale, d = 13 * scale;
+  const hGeo = makeHexPrismGeometry(r, d); hGeo.translate(0, 0, -d / 2);
+  const pGeo = new THREE.CylinderGeometry(r * 0.72, r * 0.72, d + r * 0.28, 6); pGeo.rotateX(Math.PI / 2);
+  [[0,0],[r*1.62,r*0.94],[r*1.62,-r*0.94],[-r*1.62,r*0.94],[0,r*1.88]].forEach(([ox, oy], i) => {
+    const c = new THREE.Mesh(hGeo, waxMat); c.position.set(ox, oy, (i % 2) * 1.5 * scale); g.add(c);
+    const p = new THREE.Mesh(pGeo, poolMat); p.position.set(ox, oy, (i % 2) * 1.5 * scale); g.add(p);
+  });
+  return g;
+}
+function makeHoneyDrop(scale, mat) {
+  const pts = [];
+  for (let i = 0; i <= 22; i++) {
+    const t = i / 22;
+    pts.push(new THREE.Vector2(Math.max(0.2, Math.sin(Math.pow(t, 0.75) * Math.PI) * 10.5 * scale * (1 - t * 0.38)), (t - 0.35) * 32 * scale));
+  }
+  return new THREE.Mesh(new THREE.LatheGeometry(pts, 28), mat);
+}
+
+// ---------------------------------------------------------------------------
+// 7. Hero Liquid Wipe Shader
+// ---------------------------------------------------------------------------
+const HERO_VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const HERO_FRAG = `
+  uniform sampler2D tA, tB, wA, wB, oA, oB;
+  uniform vec3 cwA, cwB;
+  uniform float pw, wordBaselineUv, wordCapHeightUv;
+  varying vec2 vUv;
+  float sampleMask(sampler2D tex, vec2 uv) {
+    if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+    return texture2D(tex, uv).r;
+  }
+  void main() {
+    vec2 uv = vUv;
+    float wave = 0.045 * sin(uv.y * 7.0 + pw * 6.2831853) + 0.025 * sin(uv.y * 15.0 - pw * 9.0);
+    float edgeEnv = smoothstep(0.0, 0.15, pw) * smoothstep(1.0, 0.85, pw);
+    float edge = mix(1.12, -0.12, pw) + wave * edgeEnv;
+    float onNew = step(edge, uv.x);
+    float near = exp(-pow((uv.x - edge) / 0.16, 2.0));
+    float s = sin(((uv.y - wordBaselineUv) / max(0.02, wordCapHeightUv)) * 6.2831853 + 1.2);
+    float bend = 0.068 * near * s * smoothstep(0.0, 0.12, pw) * smoothstep(1.0, 0.88, pw);
+    vec3 col = mix(texture2D(tA, uv).rgb, texture2D(tB, uv).rgb, onNew);
+    col = mix(col, cwA, sampleMask(wA, vec2(uv.x + pw * 0.30 + bend, uv.y)) * (1.0 - onNew));
+    col = mix(col, cwB, sampleMask(wB, vec2(uv.x - (1.0 - pw) * 0.22 + bend, uv.y)) * onNew);
+    vec4 ov = mix(texture2D(oA, uv), texture2D(oB, uv), onNew);
+    col = mix(col, ov.rgb, ov.a);
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+// ---------------------------------------------------------------------------
+// 8. Main App Bootstrap
+// ---------------------------------------------------------------------------
+async function init() {
+  buildSwitchers();
+  renderBag();
+  await waitForFonts();
+  layoutDOM();
+
+  const canvas = document.getElementById('stage-canvas');
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false });
+  } catch (err) {
+    root.classList.add('no-3d');
+    veil.classList.add('is-gone');
+    return;
+  }
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.transmissionResolutionScale = 1.0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(vw, vh, false);
+  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 4);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(VARIETIES[0].heroBg);
+  const camera = new THREE.PerspectiveCamera(18, vw / vh, 80, 9000);
+
+  const studioScene = new THREE.Scene();
+  studioScene.background = new THREE.Color(0x0c1610);
+  const addSoftbox = (col, inten, x, y, z, w, h, rx = 0, ry = 0) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(inten), side: THREE.DoubleSide }),
+    );
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0);
+    studioScene.add(m);
+  };
+  addSoftbox(0xfff6e0, 2.8, 0, 8, 2, 12, 6, Math.PI / 2, 0);
+  addSoftbox(0xffffff, 5.2, -7, 1, 5, 1.6, 12, 0, 0.72);
+  addSoftbox(0xffdf8e, 3.6, 7.5, 0.5, 3.5, 1.3, 11, 0, -0.82);
+  addSoftbox(0xfff0cc, 0.22, 0, -6, 6, 10, 4, -Math.PI / 2.6, 0);
+  addSoftbox(0xfff6e4, 0.9, -3, 2, -7, 8, 8, 0, 0);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studioScene, 0.03).texture;
+
+  const keyLight = new THREE.DirectionalLight(0xfff7e2, 2.35);
+  keyLight.position.set(-0.65, 1.0, 0.95); scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xe6c65a, 1.35);
+  rimLight.position.set(1.1, 0.45, -0.8); scene.add(rimLight);
+  scene.add(new THREE.AmbientLight(0xfff2d8, 0.38));
+
+  // Build ALL 5 DISTINCT 3D BOTTLES!
+  const bottles = buildAllFiveBottles();
+  bottles.forEach((b, i) => { b.root.visible = (i === 0); scene.add(b.root); });
+
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: makeShadowTexture(), transparent: true, opacity: 0.42, depthWrite: false }),
+  );
+  scene.add(shadowPlane);
+
+  // Minimal glossy golden liquid drops ONLY — removed cartoonish floating honeycomb meshes!
+  const dropMat = new THREE.MeshPhysicalMaterial({ color: VARIETIES[0].honeyColor, roughness: 0.04, clearcoat: 1.0, emissive: VARIETIES[0].emissive, emissiveIntensity: 0.22, envMapIntensity: 1.8 });
+  const propDefs = [
+    [0, 'drop', 1070, 646, 318, 488, 0.9, -0.35, 1.0],
+    [1, 'drop', 880, 210, 74, 480, 0.85, 0.4, 1.5],
+    [1, 'drop', 1245, 515, 326, 470, 0.8, -0.45, 1.5],
+    [2, 'drop', 1310, 152, 54, 412, 0.95, 0.25, 1.5],
+    [3, 'drop', 410, 742, 68, 476, 1.0, -0.25, 1.5],
+  ];
+  const propObjs = propDefs.map((def, i) => {
+    const mesh = makeHoneyDrop(def[6], dropMat);
+    scene.add(mesh);
+    return { def, mesh, phase: i * 1.13 + 0.4 };
+  });
+
+  // Page section planes
+  const heroUniforms = {
+    tA: { value: null }, tB: { value: null }, wA: { value: null }, wB: { value: null },
+    oA: { value: null }, oB: { value: null },
+    cwA: { value: new THREE.Color(VARIETIES[0].wordColor) },
+    cwB: { value: new THREE.Color(VARIETIES[0].wordColor) },
+    pw: { value: 0 }, wordBaselineUv: { value: 0.42 }, wordCapHeightUv: { value: 0.30 },
+  };
+  const secGeo = new THREE.PlaneGeometry(1, 1);
+  const heroPlane = new THREE.Mesh(secGeo, new THREE.ShaderMaterial({ uniforms: heroUniforms, vertexShader: HERO_VERT, fragmentShader: HERO_FRAG, depthWrite: true }));
+  const sec1Mat = new THREE.MeshBasicMaterial({ depthWrite: true });
+  const sec2Mat = new THREE.MeshBasicMaterial({ depthWrite: true });
+  const sec3Mat = new THREE.MeshBasicMaterial({ depthWrite: true });
+  const secPlanes = [heroPlane, new THREE.Mesh(secGeo, sec1Mat), new THREE.Mesh(secGeo, sec2Mat), new THREE.Mesh(secGeo, sec3Mat)];
+  secPlanes.forEach((p) => { p.renderOrder = 0; scene.add(p); });
+
+  let heroSets = [], CAMZ = 2000, KZ = 1.5;
+  const toTex = (c) => {
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = maxAniso;
+    return t;
+  };
+  const toMaskTex = (c) => {
+    const t = new THREE.CanvasTexture(c);
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = maxAniso;
+    return t;
+  };
+
+  function rebuildPageTextures() {
+    layoutDOM();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const texDpr = Math.min(2.5, Math.max(2, dpr), 2880 / Math.max(1, vw));
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(vw, vh, false);
+    camera.aspect = vw / vh;
+    CAMZ = (vh / 2) / Math.tan(THREE.MathUtils.degToRad(9));
+    camera.position.set(0, 0, CAMZ);
+    camera.near = Math.max(40, CAMZ * 0.08);
+    camera.far = CAMZ + 3800;
+    camera.updateProjectionMatrix();
+    KZ = (CAMZ + 1100) / CAMZ;
+
+    heroSets.forEach((hs) => { hs.t.dispose(); hs.w.dispose(); hs.o.dispose(); });
+    heroSets = VARIETIES.map((v) => {
+      const h = drawHeroLayers(v, texDpr);
+      return { t: toTex(h.staticC), w: toMaskTex(h.wordC), o: toTex(h.overC), baseUv: h.wordBaselineUv, capUv: h.wordCapHeightUv };
+    });
+
+    const cur = heroSets[currentIdx], nxt = heroSets[pendingIdx];
+    heroUniforms.tA.value = cur.t; heroUniforms.wA.value = cur.w; heroUniforms.oA.value = cur.o;
+    heroUniforms.cwA.value.set(VARIETIES[currentIdx].wordColor);
+    heroUniforms.tB.value = nxt.t; heroUniforms.wB.value = nxt.w; heroUniforms.oB.value = nxt.o;
+    heroUniforms.cwB.value.set(VARIETIES[pendingIdx].wordColor);
+    heroUniforms.wordBaselineUv.value = cur.baseUv;
+    heroUniforms.wordCapHeightUv.value = cur.capUv;
+
+    if (sec1Mat.map) sec1Mat.map.dispose();
+    if (sec2Mat.map) sec2Mat.map.dispose();
+    if (sec3Mat.map) sec3Mat.map.dispose();
+    sec1Mat.map = toTex(drawSection1(texDpr));
+    sec2Mat.map = toTex(drawSection2(texDpr, VARIETIES[pendingIdx]));
+    sec3Mat.map = toTex(drawSection3(texDpr));
+    sec1Mat.needsUpdate = sec2Mat.needsUpdate = sec3Mat.needsUpdate = true;
+    secPlanes.forEach((p) => p.scale.set(vw * KZ, vh * KZ, 1));
+  }
+
+  let activeBottleIdx = 0;
+  function swapActiveBottle(idx) {
+    activeBottleIdx = idx;
+    const v = VARIETIES[idx];
+    bottles.forEach((b, i) => { b.root.visible = (i === idx); });
+    dropMat.color.setHex(v.honeyColor);
+    dropMat.emissive.setHex(v.emissive);
+    scene.background.set(v.heroBg);
+    const texDpr = Math.min(2.5, Math.max(2, dpr), 2880 / Math.max(1, vw));
+    if (sec2Mat.map) sec2Mat.map.dispose();
+    sec2Mat.map = toTex(drawSection2(texDpr, v));
+    sec2Mat.needsUpdate = true;
+  }
+
+  function startSwitch(targetIdx) {
+    if (switching || targetIdx === currentIdx) return;
+    clearTimeout(domToneTimer);
+    if (reducedMotion.matches) {
+      currentIdx = pendingIdx = targetIdx;
+      const hs = heroSets[currentIdx];
+      heroUniforms.tA.value = heroUniforms.tB.value = hs.t;
+      heroUniforms.wA.value = heroUniforms.wB.value = hs.w;
+      heroUniforms.oA.value = heroUniforms.oB.value = hs.o;
+      heroUniforms.cwA.value.set(VARIETIES[currentIdx].wordColor);
+      heroUniforms.cwB.value.set(VARIETIES[currentIdx].wordColor);
+      heroUniforms.pw.value = 0;
+      swapActiveBottle(currentIdx);
+      applyDomTone(VARIETIES[currentIdx], true);
+      syncSwitcherUI(currentIdx);
+      return;
+    }
+    pendingIdx = targetIdx;
+    switching = true;
+    swappedMid = false;
+    switchStart = performance.now();
+    const cur = heroSets[currentIdx], nxt = heroSets[pendingIdx];
+    heroUniforms.tA.value = cur.t; heroUniforms.wA.value = cur.w; heroUniforms.oA.value = cur.o;
+    heroUniforms.cwA.value.set(VARIETIES[currentIdx].wordColor);
+    heroUniforms.tB.value = nxt.t; heroUniforms.wB.value = nxt.w; heroUniforms.oB.value = nxt.o;
+    heroUniforms.cwB.value.set(VARIETIES[pendingIdx].wordColor);
+    heroUniforms.wordBaselineUv.value = cur.baseUv;
+    heroUniforms.wordCapHeightUv.value = cur.capUv;
+    heroUniforms.pw.value = 0;
+    domToneTimer = setTimeout(() => applyDomTone(VARIETIES[targetIdx]), 520);
+    syncSwitcherUI(targetIdx);
+  }
+
+  onSelectVariety = (idx) => { lastAutoReset = performance.now(); startSwitch(idx); };
+  document.getElementById('word-hit').addEventListener('click', () => {
+    lastAutoReset = performance.now(); startSwitch((pendingIdx + 1) % VARIETIES.length);
+  });
+
+  let lenis = null;
+  if (!reducedMotion.matches && typeof window.Lenis === 'function') {
+    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true });
+  }
+  window.scrollToSection = (secIdx) => {
+    const y = secIdx * vh;
+    if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+    else window.scrollTo({ top: y, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  };
+  document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => window.scrollToSection(Number(b.dataset.goto))));
+
+  // Pointer look + horizontal drag spin
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let dragging = false, lastDragX = 0, manualYaw = 0, manualVel = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch') { pointer.tx = (e.clientX / vw) * 2 - 1; pointer.ty = (e.clientY / vh) * 2 - 1; }
+    if (dragging) { const dx = e.clientX - lastDragX; lastDragX = e.clientX; manualVel = dx * 0.009; manualYaw += manualVel; }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { pointer.tx = pointer.ty = 0; dragging = false; });
+  canvas.addEventListener('pointerdown', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') { dragging = true; lastDragX = e.clientX; manualVel = 0; } });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointercancel', () => { dragging = false; });
+
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(rebuildPageTextures, 80); });
+
+  let contextLost = false;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; root.classList.remove('is-3d'); root.classList.add('no-3d'); });
+
+  swapActiveBottle(0);
+  applyDomTone(VARIETIES[0], true);
+  rebuildPageTextures();
+  syncSwitcherUI(0);
+  try { await renderer.compileAsync?.(scene, camera); } catch {}
+
+  let lastFrame = performance.now(), activeDot = 0;
+  const scrollDots = [...document.querySelectorAll('.scroll-dot')];
+
+  function renderFrame(now) {
+    if (contextLost) return;
+    if (lenis) lenis.raf(now);
+    const scrollY = lenis ? lenis.animatedScroll : window.scrollY;
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+    const t = now * 0.001;
+    const sc = Math.max(0, Math.min(3, scrollY / Math.max(1, vh)));
+    const red = reducedMotion.matches;
+
+    const nearest = Math.round(sc);
+    if (nearest !== activeDot) { activeDot = nearest; scrollDots.forEach((d, i) => d.classList.toggle('active', i === nearest)); }
+
+    if (!red && !switching && !hoverPause && !drawerOpen && !document.hidden) {
+      if (sc < 0.25 && now - lastAutoReset > 6800) { lastAutoReset = now; startSwitch((currentIdx + 1) % VARIETIES.length); }
+      else if (sc >= 0.25) lastAutoReset = now;
+    }
+
+    let slideX = 0, bottleVisible = true;
+    if (switching) {
+      const elapsed = (now - switchStart) / 1000;
+      const dist = vw * 0.56 + 420 * S;
+      if (elapsed < 0.43) { const u = elapsed / 0.43; slideX = -dist * (u * u * u); }
+      else {
+        if (!swappedMid) { swappedMid = true; swapActiveBottle(pendingIdx); }
+        if (elapsed < 0.90) bottleVisible = false;
+        else if (elapsed < 1.35) { const u = (elapsed - 0.90) / 0.45; slideX = dist * Math.pow(1 - u, 3); }
+      }
+      if (elapsed <= 0.23) heroUniforms.pw.value = 0;
+      else if (elapsed >= 1.07) heroUniforms.pw.value = 1;
+      else { const wu = (elapsed - 0.23) / 0.84; heroUniforms.pw.value = wu < 0.5 ? 4 * wu * wu * wu : 1 - Math.pow(-2 * wu + 2, 3) / 2; }
+      if (elapsed >= 1.35) {
+        switching = false; currentIdx = pendingIdx;
+        const hs = heroSets[currentIdx];
+        heroUniforms.tA.value = heroUniforms.tB.value = hs.t;
+        heroUniforms.wA.value = heroUniforms.wB.value = hs.w;
+        heroUniforms.oA.value = heroUniforms.oB.value = hs.o;
+        heroUniforms.cwA.value.set(VARIETIES[currentIdx].wordColor);
+        heroUniforms.cwB.value.set(VARIETIES[currentIdx].wordColor);
+        heroUniforms.pw.value = 0; lastAutoReset = now;
+      }
+    }
+
+    const pk = red ? 1 : 1 - Math.exp(-dt * 6);
+    pointer.x += (pointer.tx - pointer.x) * pk;
+    pointer.y += (pointer.ty - pointer.y) * pk;
+    if (!dragging) { manualYaw += manualVel; manualVel *= Math.exp(-dt * 4.5); }
+
+    for (let i = 0; i < 4; i++) secPlanes[i].position.set(0, -(i * vh - scrollY) * KZ, -1100);
+
+    propObjs.forEach((p) => {
+      const [sec, , dx, dy, mdx, mdy, , rotZ, parallax] = p.def;
+      const d = scrollY - sec * vh;
+      let sy = py(isMobile ? mdy : dy) + sec * vh - scrollY - d * (parallax - 1);
+      if (parallax === 1 && !red) sy += Math.sin(t * 0.9 + p.phase) * 5 * S;
+      const off = sy < -320 || sy > vh + 320;
+      p.mesh.visible = !off; if (off) return;
+      const pz = -920, kp = (CAMZ - pz) / CAMZ;
+      p.mesh.position.set((px(isMobile ? mdx : dx) - vw / 2) * kp, (vh / 2 - sy) * kp, pz);
+      p.mesh.scale.setScalar((isMobile ? 0.56 : 1.0) * S * kp);
+      const spin = parallax > 1 ? d * 0.00055 : 0;
+      p.mesh.rotation.set(Math.sin(t * 0.45 + p.phase) * (red ? 0 : 0.25) + spin * 0.6, Math.cos(t * 0.35 + p.phase) * (red ? 0 : 0.35) + spin * 0.9, rotZ + spin + (red ? 0 : Math.sin(t * 0.7 + p.phase) * 0.06));
+    });
+
+    const vAct = VARIETIES[activeBottleIdx];
+    const bAct = bottles[activeBottleIdx];
+    bottles.forEach((b, i) => { b.root.visible = bottleVisible && (i === activeBottleIdx); });
+
+    const secLift = smoothstep(2.1, 3.0, sc) * (isMobile ? 0 : 48 * S);
+    const mobSec2Lift = isMobile ? smoothstep(1.3, 2.0, sc) * (1 - smoothstep(2.2, 2.8, sc)) * 8 * S : 0;
+    const baseLen = isMobile ? vAct.screenLenM : vAct.screenLenD;
+    const jarScreenLen = (baseLen - (isMobile ? smoothstep(1.3, 2.0, sc) * (1 - smoothstep(2.2, 2.8, sc)) * 34 : smoothstep(2.1, 3.0, sc) * 44)) * S;
+    const bScale = jarScreenLen / bAct.H;
+    const bZ = bAct.R * bScale + 55;
+    const mag = CAMZ / (CAMZ - bZ);
+    const jcx = isMobile ? px(195) : px(720);
+    const jcy = (isMobile ? py(346) : py(430)) - secLift - mobSec2Lift;
+    const floatY = (!red && sc < 0.8) ? Math.sin(t * 1.15) * 6 * S : 0;
+    const floatTilt = (!red && sc < 0.8) ? Math.sin(t * 0.75) * 0.025 : 0;
+
+    bAct.root.position.set((jcx - vw / 2 + slideX) / mag, (vh / 2 - (jcy + floatY)) / mag, bZ);
+    bAct.root.scale.setScalar(bScale / mag);
+    bAct.root.rotation.order = 'YXZ';
+
+    // MEANINGFUL 360° GUIDED PRODUCT INSPECTION TOUR (monotonically turns 0° -> 165° -> 296° -> 360°!)
+    //   0.0 (Hero):      0°  — Front Brand Label & Silhouette
+    //   1.0 (Purity):  165°  — Crystal-Clear Rear Honey Window (proves raw color & clarity!)
+    //   2.0 (Harvest): 296°  — Side Tasting Notes & Origin Panel (faces camera beside card!)
+    //   3.0 (Trust):   360°  — Full Revolution Back to Front + Tilted Forward to inspect Cap Seal!
+    const deg1 = smoothstep(0.08, 0.96, sc) * 165;
+    const deg2 = smoothstep(1.08, 1.96, sc) * 131; // 165 + 131 = 296°
+    const deg3 = smoothstep(2.08, 2.96, sc) * 64;  // 296 + 64 = 360°
+    const tourDeg = deg1 + deg2 + deg3;
+    const tourRad = THREE.MathUtils.degToRad(tourDeg);
+
+    bAct.root.rotation.y = tourRad + manualYaw + pointer.x * (red ? 0 : 0.14);
+    bAct.root.rotation.x = 0.03 * (1 - smoothstep(0, 0.8, sc)) + 0.44 * smoothstep(2.15, 2.98, sc) + pointer.y * (red ? 0 : 0.06);
+    bAct.root.rotation.z = -0.075 * (1 - smoothstep(0.0, 0.85, sc)) + floatTilt;
+
+    // Update live 360° inspection pill
+    const tourPill = document.getElementById('tour-pill');
+    const tourDegEl = document.getElementById('tour-deg');
+    const tourLabelEl = document.getElementById('tour-label');
+    if (tourPill && tourDegEl && tourLabelEl) {
+      const showPill = sc > 0.12;
+      tourPill.classList.toggle('visible', showPill);
+      tourDegEl.textContent = `${String(Math.round(tourDeg) % 360 === 0 && sc > 2.8 ? 360 : Math.round(tourDeg)).padStart(3, '0')}°`;
+      tourLabelEl.textContent = sc < 0.55 ? 'Front Label'
+        : sc < 1.55 ? 'Pure Honey Window'
+        : sc < 2.55 ? 'Tasting Notes & Origin'
+        : 'Cap Seal & Order';
+    }
+
+    shadowPlane.visible = bottleVisible;
+    const shZ = -1094, ksh = (CAMZ - shZ) / CAMZ;
+    shadowPlane.position.set((jcx - vw / 2 + slideX + 12 * S) * ksh, (vh / 2 - (jcy + jarScreenLen * 0.50 + 26 * S + floatY * 0.25)) * ksh, shZ);
+    shadowPlane.scale.set(bAct.R * 2.55 * bScale * ksh, bAct.R * 0.86 * bScale * ksh, 1);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(renderFrame);
+  }
+
+  renderFrame(performance.now());
+  root.classList.add('is-3d');
+  requestAnimationFrame(() => veil.classList.add('is-gone'));
+
+  window.__PRAKRITIK__ = {
+    select: (i) => startSwitch(i),
+    pauseAuto: (v) => { hoverPause = !!v; lastAutoReset = performance.now(); },
+    snap: (i) => {
+      clearTimeout(domToneTimer);
+      currentIdx = pendingIdx = i; switching = false; lastAutoReset = performance.now();
+      const hs = heroSets[i];
+      heroUniforms.tA.value = heroUniforms.tB.value = hs.t;
+      heroUniforms.wA.value = heroUniforms.wB.value = hs.w;
+      heroUniforms.oA.value = heroUniforms.oB.value = hs.o;
+      heroUniforms.cwA.value.set(VARIETIES[i].wordColor);
+      heroUniforms.cwB.value.set(VARIETIES[i].wordColor);
+      heroUniforms.pw.value = 0;
+      swapActiveBottle(i);
+      applyDomTone(VARIETIES[i], true);
+      syncSwitcherUI(i);
+    },
+  };
+}
+init();
+</script>
+</body>
+</html>
